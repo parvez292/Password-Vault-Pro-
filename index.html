@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0719">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MyVault">
+  <title>MyVault — Secure Password Vault</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+/* ═══════════════════ THEMES ═══════════════════ */
+:root{--bg1:#0b0719;--bg2:#1a0f2e;--bg3:rgba(20,10,40,.95);--card:rgba(28,12,48,.9);--card2:rgba(40,18,65,.85);--acc:#00f5d4;--acc2:#ff00ff;--acc3:#7b5ea7;--grad:linear-gradient(135deg,#ff00ff,#00f5d4);--text:#e8e8f0;--text2:#b0aec0;--text3:#777;--border:rgba(0,245,212,.2);--border2:rgba(255,0,255,.2);--sh1:0 0 20px rgba(0,245,212,.3);--sh2:0 0 20px rgba(255,0,255,.3);--r:18px;--r2:12px;--r3:8px;--tr:.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="ocean"]{--bg1:#04101e;--bg2:#071f3a;--bg3:rgba(6,20,40,.96);--card:rgba(8,25,50,.9);--acc:#00cfff;--acc2:#0075ff;--grad:linear-gradient(135deg,#0075ff,#00cfff);--border:rgba(0,207,255,.2);--border2:rgba(0,117,255,.2);--sh1:0 0 20px rgba(0,207,255,.3);--sh2:0 0 20px rgba(0,117,255,.3);}
+[data-theme="sunset"]{--bg1:#120606;--bg2:#240d0d;--bg3:rgba(22,6,6,.96);--card:rgba(35,8,8,.9);--acc:#ff7043;--acc2:#ff1744;--grad:linear-gradient(135deg,#ff1744,#ff7043);--border:rgba(255,112,67,.2);--border2:rgba(255,23,68,.2);--sh1:0 0 20px rgba(255,112,67,.3);--sh2:0 0 20px rgba(255,23,68,.3);}
+[data-theme="forest"]{--bg1:#030d06;--bg2:#071a0d;--bg3:rgba(5,15,8,.96);--card:rgba(7,22,11,.9);--acc:#00e676;--acc2:#1de9b6;--grad:linear-gradient(135deg,#1de9b6,#00e676);--border:rgba(0,230,118,.2);--border2:rgba(29,233,182,.2);--sh1:0 0 20px rgba(0,230,118,.3);--sh2:0 0 20px rgba(29,233,182,.3);}
+[data-theme="midnight"]{--bg1:#000;--bg2:#09090f;--bg3:rgba(4,4,10,.97);--card:rgba(14,14,24,.92);--acc:#bb86fc;--acc2:#03dac6;--grad:linear-gradient(135deg,#6200ee,#bb86fc);--border:rgba(187,134,252,.2);--border2:rgba(3,218,198,.2);--sh1:0 0 20px rgba(187,134,252,.3);--sh2:0 0 20px rgba(3,218,198,.3);}
+[data-theme="gold"]{--bg1:#0d0900;--bg2:#1a1200;--bg3:rgba(20,13,0,.96);--card:rgba(30,20,0,.9);--acc:#ffd700;--acc2:#ff8c00;--grad:linear-gradient(135deg,#ff8c00,#ffd700);--border:rgba(255,215,0,.2);--border2:rgba(255,140,0,.2);--sh1:0 0 20px rgba(255,215,0,.3);--sh2:0 0 20px rgba(255,140,0,.3);}
+
+/* ═══════════════════ RESET ═══════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Poppins',sans-serif;background:var(--bg1);color:var(--text);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--acc3);border-radius:2px;}
+button{cursor:pointer;font-family:'Poppins',sans-serif;position:relative;overflow:hidden;}
+input,textarea,select{font-family:'Poppins',sans-serif;}
+
+/* ═══════════════════ SCREENS ═══════════════════ */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s ease;z-index:10;}
+.screen.active{opacity:1;pointer-events:all;}
+
+/* ═══════════════════ LOADING ═══════════════════ */
+#sc-loading{background:var(--bg1);z-index:9999;flex-direction:column;gap:1.5rem;}
+.ld-bg{position:absolute;inset:0;overflow:hidden;}
+.ld-bg::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(255,0,255,.07),transparent 70%);top:-150px;left:-150px;animation:orb1 9s ease-in-out infinite;}
+.ld-bg::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(0,245,212,.05),transparent 70%);bottom:-100px;right:-100px;animation:orb2 11s ease-in-out infinite;}
+#ptcl-canvas{position:absolute;inset:0;z-index:0;}
+.ld-shield{width:110px;height:110px;z-index:1;animation:shieldFloat 3s ease-in-out infinite;}
+.ld-shield svg{width:100%;height:100%;filter:drop-shadow(0 0 12px var(--acc)) drop-shadow(0 0 28px var(--acc2));}
+.ld-logo{font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;z-index:1;letter-spacing:.08em;}
+.ld-sub{color:var(--text2);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;z-index:1;}
+.ld-bar{width:220px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;z-index:1;}
+.ld-bar-fill{height:100%;width:0;background:var(--grad);border-radius:2px;animation:barFill 2.2s cubic-bezier(.4,0,.2,1) forwards;}
+
+/* ═══════════════════ UPDATE POPUP ═══════════════════ */
+#sc-update{background:rgba(0,0,0,.88);backdrop-filter:blur(22px);z-index:200;}
+.upd-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:2.5rem 2rem;max-width:400px;width:92%;text-align:center;box-shadow:var(--sh1),var(--sh2);animation:popIn .5s cubic-bezier(.34,1.56,.64,1);}
+.upd-bell{width:76px;height:76px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.4rem;font-size:2.2rem;animation:bellRing 2.5s ease-in-out 1s infinite;}
+.upd-title{font-family:'Orbitron',sans-serif;font-size:1.4rem;color:var(--acc);margin-bottom:.7rem;}
+.upd-text{color:var(--text2);font-size:.88rem;line-height:1.7;margin-bottom:1.5rem;}
+.upd-chk{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r3);padding:.85rem 1rem;margin-bottom:1.4rem;cursor:pointer;text-align:left;}
+.upd-chk input{width:17px;height:17px;accent-color:var(--acc);cursor:pointer;flex-shrink:0;}
+.upd-chk label{color:var(--text);font-size:.88rem;cursor:pointer;}
+.btn-upd{width:100%;padding:.95rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:700;font-size:.95rem;letter-spacing:.05em;transition:var(--tr);}
+.btn-upd:hover{transform:translateY(-2px);box-shadow:var(--sh1);}
+.btn-upd:active{transform:scale(.97);}
+.upd-tg{display:block;margin-top:.9rem;color:var(--acc2);font-size:.8rem;opacity:.65;text-decoration:none;}
+
+/* ═══════════════════ AUTH ═══════════════════ */
+#sc-auth{background:var(--bg1);z-index:100;align-items:stretch;}
+.auth-bg-wrap{position:absolute;inset:0;overflow:hidden;}
+.auth-bg-orb{position:absolute;border-radius:50%;filter:blur(90px);animation:orb1 12s ease-in-out infinite;}
+.auth-split{display:flex;width:100%;height:100%;position:relative;z-index:1;}
+.auth-deco{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;gap:1.8rem;background:linear-gradient(135deg,rgba(255,0,255,.04),rgba(0,245,212,.03));}
+.auth-deco-logo{font-family:'Orbitron',sans-serif;font-size:2.8rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-deco-sub{color:var(--text2);font-size:.95rem;text-align:center;max-width:280px;line-height:1.8;}
+.auth-deco-list{list-style:none;display:flex;flex-direction:column;gap:.75rem;}
+.auth-deco-list li{display:flex;align-items:center;gap:.8rem;color:var(--text2);font-size:.85rem;}
+.auth-deco-list li i{color:var(--acc);width:18px;}
+.auth-panel{width:460px;max-width:100%;background:var(--bg3);border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2.5rem;overflow-y:auto;}
+.auth-panel-logo{font-family:'Orbitron',sans-serif;font-size:1.7rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;}
+.auth-view{width:100%;animation:fadeUp .4s ease;}
+.auth-h{font-size:1.35rem;font-weight:600;color:var(--text);margin-bottom:.25rem;}
+.auth-sub{color:var(--text2);font-size:.83rem;margin-bottom:1.8rem;}
+.fgrp{position:relative;margin-bottom:1.15rem;}
+.fgrp label{position:absolute;top:.9rem;left:1rem;color:var(--text3);font-size:.88rem;transition:var(--tr);pointer-events:none;}
+.fgrp input:focus+label,.fgrp input:not(:placeholder-shown)+label{top:-.52rem;left:.8rem;font-size:.7rem;color:var(--acc);background:var(--bg3);padding:0 .3rem;}
+.fgrp input{width:100%;padding:1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:.93rem;transition:var(--tr);}
+.fgrp input:focus{border-color:var(--acc);box-shadow:0 0 10px rgba(0,245,212,.12);outline:none;}
+.fgrp .eye{position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-size:.95rem;cursor:pointer;}
+.fgrp .eye:hover{color:var(--acc);}
+.str-bar{display:flex;gap:3px;margin-top:.4rem;}
+.str-seg{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s;}
+.str-lbl{font-size:.7rem;color:var(--text3);margin-top:.25rem;}
+.btn-auth{width:100%;padding:.95rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:700;font-size:.97rem;transition:var(--tr);margin-top:.4rem;letter-spacing:.04em;box-shadow:0 4px 15px rgba(0,245,212,.15);}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,245,212,.35);}
+.btn-auth:active{transform:scale(.97);}
+.auth-sw{text-align:center;margin-top:1.4rem;color:var(--text2);font-size:.85rem;}
+.auth-sw span{color:var(--acc);cursor:pointer;font-weight:600;}
+.auth-sw span:hover{text-decoration:underline;}
+.auth-lnk{color:var(--acc2);cursor:pointer;font-size:.82rem;text-align:right;display:block;margin-top:.3rem;}
+.auth-lnk:hover{text-decoration:underline;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:500px){.frow{grid-template-columns:1fr;}}
+
+/* ═══════════════════ PIN LOCK ═══════════════════ */
+#sc-lock{background:var(--bg1);z-index:500;flex-direction:column;gap:1.4rem;}
+.lock-ico{font-size:3.5rem;color:var(--acc);animation:pulse 2s ease-in-out infinite;}
+.lock-title{font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--text);text-align:center;}
+.lock-sub{color:var(--text2);font-size:.83rem;text-align:center;}
+.pin-dots{display:flex;gap:1rem;margin:.5rem 0 1.4rem;}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);transition:all .2s;}
+.pin-dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc);}
+.pin-dot.shake{animation:shake .3s ease;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;width:256px;}
+.pin-k{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-size:1.4rem;font-weight:600;transition:var(--tr);display:flex;align-items:center;justify-content:center;}
+.pin-k:hover{background:var(--acc);color:#000;border-color:var(--acc);}
+.pin-k:active{transform:scale(.88);}
+.pin-emer{color:var(--text3);font-size:.78rem;cursor:pointer;margin-top:.3rem;text-decoration:underline;}
+.pin-emer:hover{color:var(--acc2);}
+
+/* ═══════════════════ WELCOME ═══════════════════ */
+#sc-welcome{background:var(--bg1);z-index:50;flex-direction:column;gap:1.4rem;}
+.wlc-ring{width:150px;height:150px;border-radius:50%;background:var(--grad);padding:4px;animation:spinRing 8s linear infinite;}
+.wlc-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--bg2);display:flex;align-items:center;justify-content:center;}
+.wlc-inner img{width:100%;height:100%;object-fit:cover;}
+.wlc-ico{font-size:3.5rem;color:var(--acc);}
+.wlc-greet{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+.wlc-name{font-size:2.2rem;font-weight:700;color:var(--text);text-align:center;animation:nameAp .8s .4s both;}
+.wlc-msg{color:var(--text2);font-size:.9rem;animation:fadeUp .8s .6s both;}
+.wlc-skip{margin-top:.8rem;padding:.65rem 2rem;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:var(--r3);font-size:.82rem;animation:fadeUp .8s .8s both;transition:var(--tr);}
+.wlc-skip:hover{border-color:var(--acc);color:var(--acc);box-shadow:var(--sh1);}
+
+/* ═══════════════════ MAIN APP ═══════════════════ */
+#sc-main{z-index:20;align-items:stretch;justify-content:flex-start;overflow:hidden;background:var(--bg1);}
+
+/* SIDEBAR */
+.sidebar{width:270px;height:100%;background:var(--bg3);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:200;transition:transform var(--tr);overflow:hidden;}
+.sb-logo{padding:1.4rem 1.2rem 1rem;border-bottom:1px solid var(--border);font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-user{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.85rem;background:rgba(255,255,255,.02);}
+.sb-av{width:42px;height:42px;border-radius:50%;border:2px solid var(--acc);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,245,212,.08);}
+.sb-av img{width:100%;height:100%;object-fit:cover;}
+.sb-av i{font-size:1.4rem;color:var(--acc);}
+.sb-name{font-size:.88rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-email{font-size:.7rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-nav{flex:1;overflow-y:auto;padding:.75rem .55rem;}
+.sb-sec-lbl{font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);padding:.5rem .75rem .2rem;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:.85rem;padding:.72rem .95rem;border-radius:var(--r3);color:var(--text2);cursor:pointer;transition:var(--tr);margin-bottom:2px;border:1px solid transparent;font-size:.87rem;}
+.nav-item i{width:19px;font-size:.95rem;text-align:center;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--border);transform:translateX(3px);}
+.nav-item.active{background:rgba(0,245,212,.09);color:var(--acc);border-color:var(--border);}
+.nav-badge{margin-left:auto;background:var(--acc2);color:#000;font-size:.62rem;font-weight:700;padding:.1rem .4rem;border-radius:10px;min-width:18px;text-align:center;}
+.sb-bot{padding:.75rem;border-top:1px solid var(--border);}
+.sb-act{display:flex;align-items:center;gap:.65rem;width:100%;padding:.62rem .85rem;background:transparent;border:none;color:var(--text2);border-radius:var(--r3);font-size:.82rem;margin-bottom:2px;transition:var(--tr);}
+.sb-act:hover{background:rgba(255,255,255,.05);color:var(--text);transform:translateX(3px);}
+.sb-act.danger:hover{color:#ff1744;}
+.sb-credit{font-size:.65rem;color:var(--text3);text-align:center;padding:.45rem 0 0;}
+.sb-credit a{color:var(--acc2);text-decoration:none;}
+.sb-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;display:none;backdrop-filter:blur(4px);}
+.sb-ov.open{display:block;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.2rem;background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:100;}
+.topbar-hamburger{display:none;background:none;border:none;color:var(--text2);font-size:1.2rem;padding:.3rem;}
+.topbar-title{font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);flex:1;}
+.tb-actions{display:flex;gap:.4rem;align-items:center;}
+.tb-btn{padding:.5rem .7rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r3);color:var(--text2);font-size:.82rem;transition:var(--tr);}
+.tb-btn:hover{border-color:var(--acc);color:var(--acc);transform:scale(1.05);}
+.tb-btn.lang{font-weight:700;min-width:38px;}
+
+/* MAIN WRAP */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.content-area{flex:1;overflow-y:auto;padding:1.4rem;padding-bottom:5.5rem;}
+@media(min-width:769px){.content-area{padding-bottom:1.4rem;}}
+
+/* HOME */
+.home-hdr{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
+.home-av{width:48px;height:48px;border-radius:50%;border:2px solid var(--acc);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,245,212,.08);}
+.home-av img{width:100%;height:100%;object-fit:cover;}
+.home-av i{color:var(--acc);font-size:1.3rem;}
+.home-greet{font-weight:700;font-size:1rem;color:var(--text);}
+.home-sub{font-size:.75rem;color:var(--text3);margin-top:.15rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.1rem;}
+@media(max-width:480px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);padding:1rem;text-align:center;cursor:pointer;transition:var(--tr);}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:var(--acc);}
+.stat-card:active{transform:scale(.96);}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:1.65rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-lbl{font-size:.67rem;color:var(--text3);margin-top:.2rem;}
+.health-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.1rem;margin-bottom:1.1rem;}
+.health-title{font-size:.85rem;font-weight:600;color:var(--text2);margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem;}
+.health-num{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.health-track{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
+.health-fill{height:100%;border-radius:4px;transition:width 1.2s ease;}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-bottom:1.1rem;}
+@media(max-width:480px){.quick-actions{grid-template-columns:repeat(2,1fr);}}
+.qa-btn{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.9rem .5rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);color:var(--text2);transition:var(--tr);}
+.qa-btn:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px);box-shadow:var(--sh1);}
+.qa-btn:active{transform:scale(.95);}
+.qa-btn i{font-size:1.4rem;}
+.qa-btn span{font-size:.75rem;text-align:center;}
+.recent-title{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.9rem;}
+
+/* ═══════════════════ BOTTOM NAV ═══════════════════ */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg3);border-top:1px solid var(--border);padding:.55rem 0 .45rem;z-index:90;align-items:center;justify-content:space-around;}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.35rem .7rem;color:var(--text3);cursor:pointer;transition:var(--tr);flex:1;font-size:.68rem;}
+.bnav-item i{font-size:1.15rem;}
+.bnav-item.active{color:var(--acc);}
+.bnav-item:hover{color:var(--acc);}
+.bnav-fab-wrap{display:flex;justify-content:center;flex:1;}
+.bnav-fab{width:54px;height:54px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#000;font-size:1.4rem;box-shadow:0 4px 18px rgba(0,245,212,.4);transition:var(--tr);cursor:pointer;margin-top:-20px;}
+.bnav-fab:hover{transform:scale(1.1) rotate(45deg);box-shadow:0 6px 28px rgba(0,245,212,.6);}
+.bnav-fab:active{transform:scale(.9);}
+.fab-ov{position:fixed;inset:0;z-index:380;display:none;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);}
+.fab-ov.open{display:block;}
+.fab-dial{position:fixed;bottom:80px;right:1.2rem;display:flex;flex-direction:column;gap:.65rem;z-index:390;pointer-events:none;opacity:0;transition:var(--tr);}
+.fab-dial.open{pointer-events:all;opacity:1;}
+.dial-item{display:flex;align-items:center;gap:.75rem;justify-content:flex-end;animation:fabPop .25s ease both;}
+.dial-lbl{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:.78rem;padding:.3rem .75rem;border-radius:20px;}
+.dial-btn{width:46px;height:46px;border-radius:50%;background:var(--grad);border:none;color:#000;font-size:1.1rem;box-shadow:0 3px 12px rgba(0,245,212,.3);transition:var(--tr);}
+.dial-btn:hover{transform:scale(1.12);box-shadow:0 5px 20px rgba(0,245,212,.5);}
+.dial-btn:active{transform:scale(.9);}
+
+/* ═══════════════════ CARDS ═══════════════════ */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.1rem;}
+.entry-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);padding:1.3rem;transition:var(--tr);animation:fadeUp .3s ease;}
+.entry-card:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.ec-hdr{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);}
+.ec-icon{width:40px;height:40px;border-radius:var(--r3);background:rgba(0,245,212,.09);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--acc);flex-shrink:0;}
+.ec-title{font-weight:600;color:var(--text);font-size:.92rem;flex:1;}
+.ec-cat{font-size:.68rem;color:var(--text3);}
+.ec-fav{background:none;border:none;font-size:1.05rem;color:var(--text3);padding:.25rem;transition:var(--tr);}
+.ec-fav.fav{color:#ffd700;}
+.ec-fav:hover{transform:scale(1.2);}
+.data-row{display:flex;align-items:center;margin-bottom:.55rem;gap:.4rem;}
+.dr-key{font-size:.72rem;color:var(--text3);min-width:85px;flex-shrink:0;}
+.dr-val{font-size:.82rem;color:var(--text);flex:1;word-break:break-all;}
+.dr-val.masked{letter-spacing:.12em;font-size:.88rem;}
+.copy-btn{background:none;border:none;color:var(--text3);padding:.25rem;font-size:.82rem;transition:var(--tr);flex-shrink:0;}
+.copy-btn:hover{color:var(--acc);transform:scale(1.15);}
+.entry-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0;}
+.tag-pill{padding:.12rem .55rem;background:rgba(0,245,212,.09);border:1px solid var(--border);border-radius:20px;font-size:.68rem;color:var(--acc);}
+.exp-badge{display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .55rem;border-radius:20px;font-size:.68rem;margin-bottom:.4rem;}
+.exp-ok{background:rgba(0,230,118,.09);color:#00e676;border:1px solid rgba(0,230,118,.25);}
+.exp-soon{background:rgba(255,152,0,.09);color:#ff9800;border:1px solid rgba(255,152,0,.25);}
+.exp-expired{background:rgba(255,23,68,.09);color:#ff1744;border:1px solid rgba(255,23,68,.25);}
+.str-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.68rem;padding:.12rem .5rem;border-radius:20px;margin-left:.3rem;}
+.s-weak{background:rgba(255,23,68,.09);color:#ff1744;}
+.s-fair{background:rgba(255,152,0,.09);color:#ff9800;}
+.s-good{background:rgba(0,230,118,.09);color:#00e676;}
+.s-strong{background:rgba(0,207,255,.09);color:#00cfff;}
+.card-actions{display:flex;gap:.45rem;margin-top:.9rem;}
+.btn-c{flex:1;padding:.5rem;border-radius:var(--r3);font-size:.78rem;font-weight:500;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:.35rem;}
+.btn-edit{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-edit:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px);}
+.btn-pdf{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-pdf:hover{border-color:var(--acc2);color:var(--acc2);transform:translateY(-1px);}
+.btn-del{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-del:hover{background:rgba(255,23,68,.09);border-color:#ff1744;color:#ff1744;transform:translateY(-1px);}
+
+/* ═══════════════════ FORMS ═══════════════════ */
+.form-panel{max-width:660px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.8rem;animation:fadeUp .3s ease;}
+.fp-title{font-family:'Orbitron',sans-serif;font-size:1.15rem;font-weight:700;color:var(--acc);margin-bottom:.25rem;}
+.fp-sub{color:var(--text3);font-size:.8rem;margin-bottom:1.6rem;}
+.form-group{margin-bottom:1.1rem;}
+.form-group label{display:block;font-size:.8rem;color:var(--acc);font-weight:500;margin-bottom:.45rem;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:.82rem .95rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:.88rem;transition:var(--tr);}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--acc);box-shadow:0 0 10px rgba(0,245,212,.1);outline:none;}
+.form-group textarea{resize:vertical;min-height:96px;}
+.form-group select option{background:var(--bg2);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+@media(max-width:480px){.form-row{grid-template-columns:1fr;}}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:2.8rem;}
+.pw-wrap .eye{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-size:.95rem;cursor:pointer;}
+.pw-wrap .eye:hover{color:var(--acc);}
+.dyn-row{display:flex;gap:.55rem;margin-bottom:.55rem;align-items:flex-start;}
+.dyn-row input{flex:1;}
+.dyn-row .rm-btn{padding:.5rem;background:rgba(255,23,68,.09);border:1px solid rgba(255,23,68,.3);color:#ff1744;border-radius:var(--r3);flex-shrink:0;font-size:.88rem;transition:var(--tr);}
+.dyn-row .rm-btn:hover{background:rgba(255,23,68,.2);}
+.add-field-btn{display:flex;align-items:center;gap:.45rem;padding:.55rem .9rem;background:transparent;border:1px dashed var(--border);color:var(--text3);border-radius:var(--r3);font-size:.82rem;margin-bottom:.9rem;transition:var(--tr);}
+.add-field-btn:hover{border-color:var(--acc);color:var(--acc);}
+.btn-submit{width:100%;padding:.95rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:700;font-size:.97rem;letter-spacing:.04em;transition:var(--tr);box-shadow:0 4px 15px rgba(0,245,212,.15);}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,245,212,.35);}
+.btn-submit:active{transform:scale(.97);}
+.btn-sec{width:100%;padding:.8rem;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:var(--r3);font-size:.88rem;margin-top:.75rem;transition:var(--tr);}
+.btn-sec:hover{border-color:var(--acc);color:var(--acc);}
+.hint{font-size:.7rem;color:var(--text3);margin-top:.25rem;}
+
+/* ═══════════════════ SEARCH ═══════════════════ */
+.search-hdr{display:flex;gap:.75rem;align-items:center;margin-bottom:1.1rem;}
+.search-box{flex:1;position:relative;}
+.search-box i{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);color:var(--text3);}
+.search-box input{width:100%;padding:.82rem .95rem .82rem 2.7rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:.88rem;}
+.search-box input:focus{border-color:var(--acc);outline:none;}
+.btn-filter{padding:.72rem 1rem;background:var(--card);border:1px solid var(--border);color:var(--text2);border-radius:var(--r3);font-size:.82rem;white-space:nowrap;transition:var(--tr);}
+.btn-filter:hover{border-color:var(--acc);color:var(--acc);}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.1rem;}
+.chip{padding:.35rem .85rem;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:20px;font-size:.75rem;cursor:pointer;transition:var(--tr);}
+.chip.active{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600;}
+.chip:hover:not(.active){border-color:var(--acc);color:var(--acc);}
+.adv-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:.95rem;margin-bottom:1.1rem;display:none;animation:fadeUp .25s ease;}
+.adv-panel.open{display:block;}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;}
+.adv-sel{width:100%;padding:.58rem .75rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:.8rem;}
+.adv-sel:focus{border-color:var(--acc);outline:none;}
+.no-res{text-align:center;padding:2.5rem 1rem;color:var(--text3);grid-column:1/-1;}
+.no-res i{font-size:2.8rem;display:block;margin-bottom:.8rem;opacity:.3;}
+
+/* ═══════════════════ GENERATOR ═══════════════════ */
+.gen-panel{max-width:520px;margin:0 auto;}
+.gen-disp{background:var(--bg2);border:2px solid var(--border);border-radius:var(--r2);padding:1.1rem 1.4rem;margin-bottom:1.4rem;display:flex;align-items:center;gap:.9rem;}
+.gen-pw{flex:1;font-family:monospace;font-size:1.05rem;color:var(--acc);word-break:break-all;letter-spacing:.04em;}
+.gen-copy{padding:.55rem 1.1rem;background:var(--grad);border:none;color:#000;border-radius:var(--r3);font-weight:600;font-size:.82rem;transition:var(--tr);box-shadow:0 3px 12px rgba(0,245,212,.2);}
+.gen-copy:hover{transform:scale(1.07);box-shadow:0 5px 20px rgba(0,245,212,.4);}
+.gen-copy:active{transform:scale(.95);}
+.gen-len{margin-bottom:1.1rem;}
+.gen-len-top{display:flex;justify-content:space-between;margin-bottom:.45rem;}
+.gen-len-lbl{font-size:.83rem;color:var(--text2);}
+.gen-len-val{font-family:'Orbitron',sans-serif;font-weight:700;color:var(--acc);}
+.gen-slider{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:rgba(255,255,255,.09);border-radius:2px;outline:none;}
+.gen-slider::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--acc);cursor:pointer;box-shadow:0 0 7px var(--acc);}
+.gen-opts{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1.4rem;}
+.gen-opt{display:flex;align-items:center;gap:.65rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:.75rem .95rem;cursor:pointer;transition:var(--tr);}
+.gen-opt:hover{border-color:var(--acc);}
+.gen-opt input[type=checkbox]{width:15px;height:15px;accent-color:var(--acc);}
+.gen-opt-lbl{font-size:.82rem;color:var(--text2);}
+.btn-gen{width:100%;padding:.95rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:700;font-size:.97rem;transition:var(--tr);box-shadow:0 4px 15px rgba(0,245,212,.15);}
+.btn-gen:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,245,212,.35);}
+.btn-gen:active{transform:scale(.97);}
+
+/* ═══════════════════ STATS ═══════════════════ */
+.stat-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem;}
+.stat-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.3rem;}
+.sp-title{font-size:.83rem;font-weight:600;color:var(--text2);margin-bottom:1.1rem;display:flex;align-items:center;gap:.55rem;}
+.sp-title i{color:var(--acc);}
+.cat-bar-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;}
+.cat-bar-lbl{font-size:.78rem;color:var(--text2);width:76px;flex-shrink:0;}
+.cat-bar-track{flex:1;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
+.cat-bar-fill{height:100%;border-radius:4px;background:var(--grad);transition:width 1.2s ease;}
+.cat-bar-n{font-size:.78rem;color:var(--acc);width:22px;text-align:right;}
+.donut-wrap{display:flex;justify-content:center;margin-bottom:1.1rem;}
+.legend{display:flex;flex-direction:column;gap:.45rem;}
+.leg-item{display:flex;align-items:center;gap:.45rem;font-size:.78rem;color:var(--text2);}
+.leg-dot{width:9px;height:9px;border-radius:50%;}
+.big-stat{text-align:center;padding:.5rem;}
+.big-stat .bsn{font-family:'Orbitron',sans-serif;font-size:2.8rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.big-stat .bsl{font-size:.8rem;color:var(--text3);margin-top:.2rem;}
+
+/* ═══════════════════ SETTINGS ═══════════════════ */
+.sett-sec{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.3rem;margin-bottom:1.1rem;}
+.sett-sec-title{font-size:.88rem;font-weight:600;color:var(--acc);margin-bottom:1.1rem;display:flex;align-items:center;gap:.55rem;}
+.sett-item{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.sett-item:last-child{border-bottom:none;padding-bottom:0;}
+.sett-lbl{font-size:.85rem;color:var(--text);font-weight:500;}
+.sett-sub{font-size:.72rem;color:var(--text3);margin-top:.12rem;}
+.toggle-sw{position:relative;width:42px;height:23px;flex-shrink:0;}
+.toggle-sw input{display:none;}
+.toggle-sl{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:12px;cursor:pointer;transition:var(--tr);}
+.toggle-sl::before{content:'';position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:3px;left:3px;transition:var(--tr);}
+.toggle-sw input:checked+.toggle-sl{background:var(--acc);}
+.toggle-sw input:checked+.toggle-sl::before{transform:translateX(19px);}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin-top:.45rem;}
+@media(min-width:480px){.theme-grid{grid-template-columns:repeat(5,1fr);}}
+.theme-opt{padding:.55rem;border-radius:var(--r3);border:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.35rem;background:var(--bg2);transition:var(--tr);}
+.theme-opt:hover{transform:scale(1.05);}
+.theme-opt.sel{border-color:var(--acc);}
+.theme-sw{width:30px;height:30px;border-radius:50%;}
+.theme-n{font-size:.65rem;color:var(--text2);text-align:center;}
+.sel-inp{width:100%;padding:.62rem .95rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:.85rem;}
+.sel-inp:focus{border-color:var(--acc);outline:none;}
+.btn-danger{padding:.7rem 1.4rem;background:rgba(255,23,68,.09);border:1px solid rgba(255,23,68,.3);color:#ff1744;border-radius:var(--r3);font-size:.85rem;transition:var(--tr);}
+.btn-danger:hover{background:rgba(255,23,68,.18);transform:translateY(-1px);}
+.btn-success{padding:.7rem 1.4rem;background:rgba(0,230,118,.09);border:1px solid rgba(0,230,118,.3);color:#00e676;border-radius:var(--r3);font-size:.85rem;transition:var(--tr);}
+.btn-success:hover{background:rgba(0,230,118,.18);transform:translateY(-1px);}
+.pin-btns{display:flex;gap:.75rem;margin-top:.45rem;flex-wrap:wrap;}
+
+/* ═══════════════════ CONTACT ═══════════════════ */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem;margin-top:.9rem;}
+.contact-card{display:flex;flex-direction:column;align-items:center;gap:.75rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.4rem;text-decoration:none;transition:var(--tr);}
+.contact-card:hover{transform:translateY(-4px);box-shadow:var(--sh1);border-color:var(--acc);}
+.contact-card i{font-size:1.9rem;}
+.contact-card span{color:var(--text2);font-size:.85rem;}
+
+/* ═══════════════════ NOTES ═══════════════════ */
+.note-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.2rem;animation:fadeUp .3s ease;transition:var(--tr);}
+.note-card:hover{transform:translateY(-3px);box-shadow:var(--sh1);}
+.note-title{font-weight:600;color:var(--text);margin-bottom:.45rem;}
+.note-body{font-size:.83rem;color:var(--text2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;}
+.note-date{font-size:.7rem;color:var(--text3);margin-top:.75rem;}
+
+/* ═══════════════════ MODAL ═══════════════════ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:800;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);animation:fadeIn .2s ease;}
+.modal-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:2rem;max-width:380px;width:92%;animation:popIn .3s cubic-bezier(.34,1.56,.64,1);}
+.modal-title{font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:.45rem;}
+.modal-msg{color:var(--text2);font-size:.88rem;margin-bottom:1.4rem;line-height:1.6;}
+.modal-btns{display:flex;gap:.75rem;}
+.modal-btn{flex:1;padding:.75rem;border-radius:var(--r3);font-size:.85rem;font-weight:600;transition:var(--tr);}
+.modal-cancel{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.modal-cancel:hover{border-color:var(--acc);color:var(--acc);}
+.modal-confirm{background:var(--grad);border:none;color:#000;}
+.modal-confirm:hover{transform:translateY(-1px);box-shadow:var(--sh1);}
+.modal-danger{background:rgba(255,23,68,.09);border:1px solid rgba(255,23,68,.3);color:#ff1744;}
+.modal-danger:hover{background:rgba(255,23,68,.18);}
+
+/* ═══════════════════ TOAST ═══════════════════ */
+#toast-wrap{position:fixed;bottom:70px;right:.9rem;z-index:9998;display:flex;flex-direction:column;gap:.55rem;pointer-events:none;}
+@media(min-width:769px){#toast-wrap{bottom:1.2rem;}}
+.toast{padding:.75rem 1.1rem;border-radius:var(--r3);font-size:.83rem;display:flex;align-items:center;gap:.65rem;min-width:200px;max-width:320px;animation:toastIn .35s cubic-bezier(.34,1.56,.64,1) both;pointer-events:all;backdrop-filter:blur(10px);}
+.t-success{background:rgba(0,230,118,.13);border:1px solid rgba(0,230,118,.4);color:#00e676;}
+.t-error{background:rgba(255,23,68,.13);border:1px solid rgba(255,23,68,.4);color:#ff5252;}
+.t-info{background:rgba(0,207,255,.13);border:1px solid rgba(0,207,255,.4);color:#00cfff;}
+.t-warning{background:rgba(255,152,0,.13);border:1px solid rgba(255,152,0,.4);color:#ff9800;}
+.toast.exit{animation:toastOut .3s ease both;}
+
+/* ═══════════════════ PROFILE ═══════════════════ */
+.prof-img-prev{width:96px;height:96px;border-radius:50%;border:3px solid var(--acc);overflow:hidden;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-size:2.8rem;color:var(--acc);background:rgba(0,245,212,.07);}
+.prof-img-prev img{width:100%;height:100%;object-fit:cover;}
+
+/* ImgBB Upload Area */
+.img-upload-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1.2rem;background:rgba(0,245,212,.04);border:2px dashed var(--border);border-radius:var(--r2);cursor:pointer;transition:var(--tr);text-align:center;}
+.img-upload-area:hover{border-color:var(--acc);background:rgba(0,245,212,.08);}
+.img-upload-area i{font-size:2rem;color:var(--acc);}
+.img-upload-area .iua-title{font-size:.85rem;color:var(--text);font-weight:500;}
+.img-upload-area .iua-sub{font-size:.72rem;color:var(--text3);}
+.img-upload-status{font-size:.78rem;margin-top:.45rem;display:flex;align-items:center;gap:.4rem;min-height:20px;}
+
+/* ═══════════════════ PAGE HEADER ═══════════════════ */
+.page-hdr{display:flex;align-items:center;gap:.9rem;margin-bottom:1.4rem;}
+.page-hdr h2{font-family:'Orbitron',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text);}
+.page-hdr-acts{margin-left:auto;display:flex;gap:.55rem;}
+.empty-state{text-align:center;padding:3.5rem 1rem;}
+.empty-state i{font-size:3.5rem;color:var(--text3);opacity:.25;display:block;margin-bottom:.9rem;}
+.empty-state p{color:var(--text3);font-size:.88rem;}
+.btn-add-first{margin-top:1.4rem;display:inline-flex;align-items:center;gap:.55rem;padding:.75rem 1.6rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:600;font-size:.88rem;transition:var(--tr);box-shadow:0 4px 15px rgba(0,245,212,.15);}
+.btn-add-first:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,245,212,.35);}
+.btn-add-first:active{transform:scale(.97);}
+
+/* ═══════════════════ RIPPLE ═══════════════════ */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.28);transform:scale(0);animation:ripple .6s linear;pointer-events:none;}
+
+/* ═══════════════════ DASHBOARD WELCOME POPUP ═══════════════════ */
+.dash-welcome-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(18px);z-index:600;display:none;align-items:center;justify-content:center;padding:1rem;}
+.dash-welcome-ov.show{display:flex;}
+.dash-welcome-card{background:linear-gradient(145deg,var(--bg2),var(--card));border:1px solid var(--border);border-radius:var(--r);padding:2rem 1.8rem;max-width:420px;width:100%;text-align:center;box-shadow:var(--sh1),var(--sh2),0 0 60px rgba(0,245,212,.08);animation:popIn .55s cubic-bezier(.34,1.56,.64,1);}
+.dwc-icon{width:72px;height:72px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2rem;animation:shieldFloat 3s ease-in-out infinite;}
+.dwc-title{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;}
+.dwc-sub{color:var(--text2);font-size:.85rem;margin-bottom:1.4rem;line-height:1.6;}
+.dwc-features{text-align:left;margin-bottom:1.6rem;display:flex;flex-direction:column;gap:.6rem;}
+.dwc-feat{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem .85rem;background:rgba(0,245,212,.05);border:1px solid rgba(0,245,212,.1);border-radius:var(--r3);transition:var(--tr);}
+.dwc-feat:hover{background:rgba(0,245,212,.09);transform:translateX(3px);}
+.dwc-feat i{color:var(--acc);font-size:.95rem;flex-shrink:0;margin-top:.08rem;}
+.dwc-feat span{font-size:.82rem;color:var(--text2);line-height:1.5;}
+.btn-dash-ok{width:100%;padding:1rem;background:var(--grad);border:none;border-radius:var(--r3);color:#000;font-weight:700;font-size:1rem;letter-spacing:.05em;transition:var(--tr);box-shadow:0 4px 20px rgba(0,245,212,.25);}
+.btn-dash-ok:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,245,212,.45);}
+.btn-dash-ok:active{transform:scale(.97);}
+
+/* ═══════════════════ AD BANNER ═══════════════════ */
+.ad-banner{background:linear-gradient(135deg,rgba(30,12,60,.95),rgba(12,30,55,.95));border:1px solid rgba(0,245,212,.25);border-radius:var(--r);padding:1.5rem 1.4rem;margin-top:1.4rem;position:relative;overflow:hidden;}
+.ad-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,245,212,.12),transparent 70%);pointer-events:none;}
+.ad-banner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:130px;height:130px;background:radial-gradient(circle,rgba(255,0,255,.1),transparent 70%);pointer-events:none;}
+.ad-tag{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .75rem;background:var(--grad);border-radius:20px;font-size:.65rem;font-weight:700;color:#000;letter-spacing:.06em;margin-bottom:.75rem;}
+.ad-title{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;}
+.ad-desc{color:var(--text2);font-size:.82rem;line-height:1.65;margin-bottom:.9rem;}
+.ad-price{display:inline-block;font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,#ffd700,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;}
+.ad-btn{display:inline-flex;align-items:center;gap:.6rem;padding:.75rem 1.4rem;background:linear-gradient(135deg,#0088cc,#2ca5e0);border:none;border-radius:var(--r3);color:#fff;font-weight:700;font-size:.88rem;text-decoration:none;transition:var(--tr);box-shadow:0 4px 14px rgba(0,136,204,.3);}
+.ad-btn:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(0,136,204,.5);}
+.ad-btn:active{transform:scale(.96);}
+.ad-btn i{font-size:1rem;}
+
+/* ═══════════════════ ANIMATIONS ═══════════════════ */
+@keyframes orb1{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,35px)}}
+@keyframes orb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,-25px)}}
+@keyframes barFill{to{width:100%}}
+@keyframes shieldFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}50%{transform:rotate(0)}}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 5px var(--acc))}50%{filter:drop-shadow(0 0 16px var(--acc2))}}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+@keyframes nameAp{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes ripple{to{transform:scale(40);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+@keyframes fabPop{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(55px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(55px)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes glowPulse{0%,100%{box-shadow:0 4px 15px rgba(0,245,212,.15)}50%{box-shadow:0 4px 28px rgba(0,245,212,.45)}}
+
+/* ═══════════════════ MOBILE ═══════════════════ */
+@media(max-width:768px){
+  .auth-deco{display:none;}
+  .auth-panel{width:100%;border-left:none;border-top:1px solid var(--border);padding:2rem 1.4rem;}
+  .sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-100%);z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .topbar-hamburger{display:flex!important;}
+  .bnav{display:flex;}
+  .cards-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .content-area{padding:1rem;padding-bottom:4.5rem;}
+  .topbar{padding:.7rem 1rem;}
+  .form-panel{padding:1.1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="sc-loading" class="screen active">
+  <div class="ld-bg"></div>
+  <canvas id="ptcl-canvas"></canvas>
+  <div class="ld-shield">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff00ff"/><stop offset="100%" stop-color="#00f5d4"/></linearGradient></defs>
+      <path d="M50 5L90 22L90 55C90 72 72 86 50 95C28 86 10 72 10 55L10 22Z" fill="url(#sg)" opacity=".15"/>
+      <path d="M50 5L90 22L90 55C90 72 72 86 50 95C28 86 10 72 10 55L10 22Z" stroke="url(#sg)" stroke-width="2" fill="none"/>
+      <path d="M37 50L46 59L64 42" stroke="url(#sg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="ld-logo">MyVault</div>
+  <div class="ld-sub" id="ld-sub">আরম্ভ হচ্ছে...</div>
+  <div class="ld-bar"><div class="ld-bar-fill"></div></div>
+</div>
+
+<!-- UPDATE POPUP (Telegram notice – shows every 6 hours) -->
+<div id="sc-update" class="screen">
+  <div class="upd-card">
+    <div class="upd-bell">🔔</div>
+    <div class="upd-title" id="upd-title">আপডেট নোটিশ!</div>
+    <div class="upd-text" id="upd-text">আমাদের অ্যাপের সর্বশেষ আপডেট ও নতুন ফিচার সম্পর্কে জানতে আমাদের Telegram চ্যানেল জয়েন করুন!</div>
+    <label class="upd-chk"><input type="checkbox" id="chk-joined"><label for="chk-joined" id="chk-lbl">আমি ইতোমধ্যে জয়েন করেছি</label></label>
+    <button class="btn-upd" onclick="handleUpdate()">OK</button>
+    <a class="upd-tg" href="https://t.me/Annonymous_Store_707" target="_blank"><i class="fab fa-telegram"></i> t.me/Annonymous_Store_707</a>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="sc-auth" class="screen">
+  <div class="auth-bg-wrap">
+    <div class="auth-bg-orb" style="width:480px;height:480px;top:-140px;left:-140px;background:radial-gradient(circle,rgba(255,0,255,.07),transparent);"></div>
+    <div class="auth-bg-orb" style="width:380px;height:380px;bottom:-90px;right:-90px;background:radial-gradient(circle,rgba(0,245,212,.05),transparent);animation-delay:4s;"></div>
+  </div>
+  <div class="auth-split">
+    <div class="auth-deco">
+      <div class="auth-deco-logo">🔐 MyVault</div>
+      <div class="auth-deco-sub">আপনার সব পাসওয়ার্ড এক জায়গায়, সম্পূর্ণ নিরাপদে।</div>
+      <ul class="auth-deco-list">
+        <li><i class="fas fa-shield-alt"></i> এন্ড-টু-এন্ড সুরক্ষিত ভল্ট</li>
+        <li><i class="fas fa-fingerprint"></i> অ্যাপ লক & PIN সুরক্ষা</li>
+        <li><i class="fas fa-key"></i> পাসওয়ার্ড জেনারেটর</li>
+        <li><i class="fas fa-chart-pie"></i> পাসওয়ার্ড হেলথ স্কোর</li>
+        <li><i class="fas fa-cloud"></i> ক্লাউড সিঙ্ক & ব্যাকআপ</li>
+        <li><i class="fas fa-sticky-note"></i> সিকিউর নোটস</li>
+      </ul>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-panel-logo">MyVault</div>
+      <div id="auth-view"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="sc-lock" class="screen">
+  <i class="fas fa-lock lock-ico"></i>
+  <div class="lock-title" id="lock-title">অ্যাপ লক</div>
+  <div class="lock-sub" id="lock-sub">আপনার PIN দিন</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-pad" id="pin-pad">
+    <button class="pin-k" data-k="1">1</button><button class="pin-k" data-k="2">2</button><button class="pin-k" data-k="3">3</button>
+    <button class="pin-k" data-k="4">4</button><button class="pin-k" data-k="5">5</button><button class="pin-k" data-k="6">6</button>
+    <button class="pin-k" data-k="7">7</button><button class="pin-k" data-k="8">8</button><button class="pin-k" data-k="9">9</button>
+    <button class="pin-k" data-k="clr"><i class="fas fa-times-circle"></i></button>
+    <button class="pin-k" data-k="0">0</button>
+    <button class="pin-k" data-k="del"><i class="fas fa-backspace"></i></button>
+  </div>
+  <button class="pin-emer" id="pin-emer">পাসওয়ার্ড ভুলে গেছেন? লগ আউট করুন</button>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div id="sc-welcome" class="screen">
+  <div class="wlc-ring"><div class="wlc-inner" id="wlc-av"><div class="wlc-ico"><i class="fas fa-user"></i></div></div></div>
+  <div class="wlc-greet" id="wlc-greet">স্বাগতম!</div>
+  <div class="wlc-name" id="wlc-name"></div>
+  <div class="wlc-msg" id="wlc-msg">আপনার নিরাপদ পাসওয়ার্ড ভল্টে স্বাগতম</div>
+  <button class="wlc-skip" onclick="goMain()">চালু করুন <i class="fas fa-arrow-right"></i></button>
+</div>
+
+<!-- MAIN APP -->
+<div id="sc-main" class="screen" style="align-items:stretch;justify-content:flex-start;">
+  <div class="sb-ov" id="sb-ov" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">🔐 MyVault</div>
+    <div class="sb-user" id="sb-user">
+      <div class="sb-av" id="sb-av"><i class="fas fa-user"></i></div>
+      <div><div class="sb-name" id="sb-name">—</div><div class="sb-email" id="sb-email">—</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec-lbl" data-i18n="sn-main">প্রধান</div>
+      <div class="nav-item active" data-nav="home"><i class="fas fa-home"></i><span data-i18n="home">হোম</span></div>
+      <div class="nav-item" data-nav="search"><i class="fas fa-search"></i><span data-i18n="search">সার্চ</span></div>
+      <div class="nav-item" data-nav="favorites"><i class="fas fa-star"></i><span data-i18n="favorites">প্রিয়</span><span class="nav-badge" id="fav-badge">0</span></div>
+      <div class="sb-sec-lbl" data-i18n="sn-vault">ভল্ট</div>
+      <div class="nav-item" data-nav="facebook"><i class="fab fa-facebook"></i> Facebook</div>
+      <div class="nav-item" data-nav="google"><i class="fab fa-google"></i> Google</div>
+      <div class="nav-item" data-nav="instagram"><i class="fab fa-instagram"></i> Instagram</div>
+      <div class="nav-item" data-nav="others"><i class="fas fa-globe"></i><span data-i18n="others">অন্যান্য</span></div>
+      <div class="nav-item" data-nav="notes"><i class="fas fa-sticky-note"></i><span data-i18n="notes">নোটস</span></div>
+      <div class="sb-sec-lbl" data-i18n="sn-tools">টুলস</div>
+      <div class="nav-item" data-nav="generator"><i class="fas fa-key"></i><span data-i18n="generator">পাসওয়ার্ড তৈরি</span></div>
+      <div class="nav-item" data-nav="statistics"><i class="fas fa-chart-pie"></i><span data-i18n="statistics">পরিসংখ্যান</span></div>
+      <div class="sb-sec-lbl" data-i18n="sn-account">অ্যাকাউন্ট</div>
+      <div class="nav-item" data-nav="profile"><i class="fas fa-user-circle"></i><span data-i18n="profile">প্রোফাইল</span></div>
+      <div class="nav-item" data-nav="settings"><i class="fas fa-cog"></i><span data-i18n="settings">সেটিংস</span></div>
+      <div class="nav-item" data-nav="contact"><i class="fas fa-headset"></i><span data-i18n="contact">যোগাযোগ</span></div>
+    </nav>
+    <div class="sb-bot">
+      <button class="sb-act" onclick="exportAllPdf()"><i class="fas fa-file-pdf"></i><span data-i18n="exportPdf">PDF এক্সপোর্ট</span></button>
+      <button class="sb-act" onclick="exportJSON()"><i class="fas fa-download"></i><span data-i18n="exportJson">JSON ব্যাকআপ</span></button>
+      <button class="sb-act" onclick="document.getElementById('json-input').click()"><i class="fas fa-upload"></i><span data-i18n="importJson">JSON ইমপোর্ট</span></button>
+      <button class="sb-act danger" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i><span data-i18n="logout">লগ আউট</span></button>
+      <div class="sb-credit">Made with ❤️ by <a href="https://www.facebook.com/parvez.akanda.2025" target="_blank">PARV3Z</a></div>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <div class="topbar">
+      <button class="topbar-hamburger v" id="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title" id="topbar-title">হোম</div>
+      <div class="tb-actions">
+        <button class="tb-btn lang" id="lang-btn" onclick="toggleLang()">EN</button>
+        <button class="tb-btn" onclick="lockApp()" title="Lock"><i class="fas fa-lock"></i></button>
+        <button class="tb-btn" onclick="go('search')"><i class="fas fa-search"></i></button>
+      </div>
+    </div>
+    <div class="content-area" id="ca"></div>
+  </div>
+  <nav class="bnav" id="bnav">
+    <div class="bnav-item active" data-bnav="home" onclick="go('home')"><i class="fas fa-home"></i><span data-i18n="home">হোম</span></div>
+    <div class="bnav-item" data-bnav="search" onclick="go('search')"><i class="fas fa-search"></i><span data-i18n="search">সার্চ</span></div>
+    <div class="bnav-fab-wrap"><div class="bnav-fab" id="fab-btn" onclick="toggleFab()"><i class="fas fa-plus"></i></div></div>
+    <div class="bnav-item" data-bnav="favorites" onclick="go('favorites')"><i class="fas fa-star"></i><span data-i18n="favorites">প্রিয়</span></div>
+    <div class="bnav-item" onclick="toggleSidebar()"><i class="fas fa-bars"></i><span data-i18n="menu">মেনু</span></div>
+  </nav>
+</div>
+
+<!-- DASHBOARD WELCOME POPUP (once per day) -->
+<div class="dash-welcome-ov" id="dash-welcome-ov">
+  <div class="dash-welcome-card">
+    <div class="dwc-icon">🔐</div>
+    <div class="dwc-title" id="dwc-title">স্বাগতম MyVault-এ!</div>
+    <div class="dwc-sub" id="dwc-sub">আপনার ডিজিটাল পাসওয়ার্ড নিরাপদে সংরক্ষণ করুন</div>
+    <div class="dwc-features" id="dwc-features">
+      <div class="dwc-feat"><i class="fas fa-shield-alt"></i><span>Firebase ক্লাউড দিয়ে এন্ড-টু-এন্ড সুরক্ষিত ভল্ট</span></div>
+      <div class="dwc-feat"><i class="fas fa-fingerprint"></i><span>PIN অ্যাপ লক — প্রতিবার নিরাপদ অ্যাক্সেস</span></div>
+      <div class="dwc-feat"><i class="fas fa-key"></i><span>শক্তিশালী পাসওয়ার্ড জেনারেটর</span></div>
+      <div class="dwc-feat"><i class="fas fa-images"></i><span>ImgBB দিয়ে সরাসরি ছবি আপলোড প্রোফাইলে</span></div>
+      <div class="dwc-feat"><i class="fas fa-chart-pie"></i><span>পাসওয়ার্ড হেলথ স্কোর ও পরিসংখ্যান</span></div>
+      <div class="dwc-feat"><i class="fas fa-cloud-download-alt"></i><span>PDF & JSON ব্যাকআপ / ইমপোর্ট</span></div>
+    </div>
+    <button class="btn-dash-ok" onclick="closeDashWelcome()"><i class="fas fa-rocket"></i>&nbsp; শুরু করুন!</button>
+  </div>
+</div>
+
+<!-- FAB -->
+<div class="fab-ov" id="fab-ov" onclick="closeFab()"></div>
+<div class="fab-dial" id="fab-dial">
+  <div class="dial-item" style="animation-delay:.15s;"><span class="dial-lbl">Others</span><button class="dial-btn" onclick="closeFab();go('add-others')"><i class="fas fa-globe"></i></button></div>
+  <div class="dial-item" style="animation-delay:.1s;"><span class="dial-lbl">Instagram</span><button class="dial-btn" onclick="closeFab();go('add-instagram')"><i class="fab fa-instagram"></i></button></div>
+  <div class="dial-item" style="animation-delay:.05s;"><span class="dial-lbl">Google</span><button class="dial-btn" onclick="closeFab();go('add-google')"><i class="fab fa-google"></i></button></div>
+  <div class="dial-item" style="animation-delay:0s;"><span class="dial-lbl">Facebook</span><button class="dial-btn" onclick="closeFab();go('add-facebook')"><i class="fab fa-facebook"></i></button></div>
+</div>
+
+<div id="toast-wrap"></div>
+<div id="recaptcha-container"></div>
+<input type="file" id="json-input" accept=".json" style="display:none">
+
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js","firebase/analytics":"https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js"}}</script>
+
+<script type="module">
+import{initializeApp}from"firebase/app";
+import{getAnalytics}from"firebase/analytics";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,deleteUser,reauthenticateWithCredential,EmailAuthProvider,RecaptchaVerifier,signInWithPhoneNumber}from"firebase/auth";
+import{getFirestore,doc,setDoc,getDoc,deleteDoc}from"firebase/firestore";
+
+const FC={apiKey:"AIzaSyDJEif6VHSQFJddSNhIePIU0jZdKu7rDGg",authDomain:"password-1ccca.firebaseapp.com",projectId:"password-1ccca",storageBucket:"password-1ccca.firebasestorage.app",messagingSenderId:"87017438700",appId:"1:87017438700:web:a377a3ea803ceeca3854c9",measurementId:"G-G7XF7PTCJQ"};
+const app=initializeApp(FC);
+getAnalytics(app);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+// ── STATE ──
+let CU=null,UP={},VD={facebook:[],google:[],instagram:[],others:[],notes:[]};
+let US={theme:'neon',lang:'bn',appLockEnabled:false,appLockPinHash:'',autoLogout:0};
+let recapV=null,inactTimer=null,curPage='home',pinBuf='',authReady=false;
+let updatePopupShownThisSession=false;
+const navHist=['home'];
+const IMGBB_KEY='ae035fee1535172e50bab0ad8d417031';
+
+// ── LANGUAGE ──
+const T={
+  bn:{home:'হোম',search:'সার্চ',favorites:'প্রিয়',others:'অন্যান্য',notes:'নোটস',generator:'পাসওয়ার্ড তৈরি',statistics:'পরিসংখ্যান',profile:'প্রোফাইল',settings:'সেটিংস',contact:'যোগাযোগ',logout:'লগ আউট',menu:'মেনু',exportPdf:'PDF এক্সপোর্ট',exportJson:'JSON ব্যাকআপ',importJson:'JSON ইমপোর্ট','sn-main':'প্রধান','sn-vault':'ভল্ট','sn-tools':'টুলস','sn-account':'অ্যাকাউন্ট',save:'সেভ করুন',cancel:'বাতিল',edit:'এডিট',delete:'ডিলিট',copy:'কপি',copied:'কপি হয়েছে!',noData:'কোনো তথ্য নেই।',addNew:'নতুন যোগ করুন',welcome:'স্বাগতম!',welcomeSub:'আপনার পাসওয়ার্ড ভল্টে স্বাগতম',saved:'সেভ হয়েছে!',updated:'আপডেট হয়েছে!',deleted:'মুছে ফেলা হয়েছে!',loginFail:'লগইন ব্যর্থ',registerFail:'রেজিস্ট্রেশন ব্যর্থ',resetSent:'রিসেট ইমেইল পাঠানো হয়েছে',deleteConfirm:'মুছে ফেলতে নিশ্চিত?',deleteMsg:'এই তথ্য স্থায়ীভাবে মুছে যাবে।',importSuccess:'ডাটা ইমপোর্ট সফল!',profileSaved:'প্রোফাইল সেভ হয়েছে',pinSet:'PIN সেট হয়েছে',pinCleared:'PIN সরানো হয়েছে',incorrectPin:'ভুল PIN',autoOut:'নিষ্ক্রিয়তার কারণে লগ আউট',weak:'দুর্বল',fair:'মোটামুটি',good:'ভালো',strong:'শক্তিশালী',expired:'মেয়াদ শেষ',expiringSoon:'শীঘ্রই শেষ',health:'পাসওয়ার্ড স্বাস্থ্য',forgotPin:'পাসওয়ার্ড ভুলে গেছেন? লগ আউট করুন',confirm:'নিশ্চিত করুন'},
+  en:{home:'Home',search:'Search',favorites:'Favorites',others:'Others',notes:'Notes',generator:'Generator',statistics:'Statistics',profile:'Profile',settings:'Settings',contact:'Contact',logout:'Logout',menu:'Menu',exportPdf:'Export PDF',exportJson:'JSON Backup',importJson:'Import JSON','sn-main':'Main','sn-vault':'Vault','sn-tools':'Tools','sn-account':'Account',save:'Save',cancel:'Cancel',edit:'Edit',delete:'Delete',copy:'Copy',copied:'Copied!',noData:'No data found.',addNew:'Add New',welcome:'Welcome!',welcomeSub:'Welcome to your secure vault',saved:'Saved!',updated:'Updated!',deleted:'Deleted!',loginFail:'Login failed',registerFail:'Registration failed',resetSent:'Reset email sent',deleteConfirm:'Confirm Delete?',deleteMsg:'This entry will be permanently deleted.',importSuccess:'Data imported!',profileSaved:'Profile saved!',pinSet:'PIN set',pinCleared:'PIN removed',incorrectPin:'Incorrect PIN',autoOut:'Logged out due to inactivity',weak:'Weak',fair:'Fair',good:'Good',strong:'Strong',expired:'Expired',expiringSoon:'Expiring Soon',health:'Password Health',forgotPin:'Forgot PIN? Logout',confirm:'Confirm'}
+};
+let lang=localStorage.getItem('mv-lang')||'bn';
+const L=k=>(T[lang]||T.bn)[k]||(T.en[k])||k;
+function applyLang(){
+  document.documentElement.lang=lang==='bn'?'bn':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(T[lang][k])el.textContent=T[lang][k];});
+  const lb=document.getElementById('lang-btn');if(lb)lb.textContent=lang==='bn'?'EN':'বা';
+  const ls=document.getElementById('ld-sub');if(ls)ls.textContent=lang==='bn'?'আরম্ভ হচ্ছে...':'Starting...';
+  const pe=document.getElementById('pin-emer');if(pe)pe.textContent=L('forgotPin');
+  const ut=document.getElementById('upd-title');if(ut)ut.textContent=lang==='bn'?'আপডেট নোটিশ!':'Update Notice!';
+  const ux=document.getElementById('upd-text');if(ux)ux.textContent=lang==='bn'?'আমাদের অ্যাপের সর্বশেষ আপডেট ও নতুন ফিচার সম্পর্কে জানতে আমাদের Telegram চ্যানেল জয়েন করুন!':'Join our Telegram channel for the latest updates and new features!';
+  const cl=document.getElementById('chk-lbl');if(cl)cl.textContent=lang==='bn'?'আমি ইতোমধ্যে জয়েন করেছি':'I\'ve already joined';
+  // Dashboard welcome popup text
+  const dt=document.getElementById('dwc-title');if(dt)dt.textContent=lang==='bn'?'স্বাগতম MyVault-এ!':'Welcome to MyVault!';
+  const ds=document.getElementById('dwc-sub');if(ds)ds.textContent=lang==='bn'?'আপনার ডিজিটাল পাসওয়ার্ড নিরাপদে সংরক্ষণ করুন':'Securely store all your digital passwords';
+}
+window.toggleLang=function(){lang=lang==='bn'?'en':'bn';localStorage.setItem('mv-lang',lang);US.lang=lang;saveSettings();applyLang();if(curPage)renderPage(curPage);};
+
+// ── THEMES ──
+const THEMES={neon:{name:'নিওন',sw:'linear-gradient(135deg,#ff00ff,#00f5d4)'},ocean:{name:'ওশান',sw:'linear-gradient(135deg,#0075ff,#00cfff)'},sunset:{name:'সানসেট',sw:'linear-gradient(135deg,#ff1744,#ff7043)'},forest:{name:'ফরেস্ট',sw:'linear-gradient(135deg,#1de9b6,#00e676)'},midnight:{name:'মিডনাইট',sw:'linear-gradient(135deg,#6200ee,#bb86fc)'},gold:{name:'গোল্ড',sw:'linear-gradient(135deg,#ff8c00,#ffd700)'}};
+let curTheme=localStorage.getItem('mv-theme')||'neon';
+function applyTheme(t){curTheme=t;document.documentElement.setAttribute('data-theme',t);localStorage.setItem('mv-theme',t);const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',{ocean:'#04101e',sunset:'#120606',forest:'#030d06',midnight:'#000',gold:'#0d0900'}[t]||'#0b0719');}
+applyTheme(curTheme);
+
+// ── TOAST ──
+function toast(msg,type='info',dur=2800){const c=document.getElementById('toast-wrap');if(!c)return;const t=document.createElement('div');t.className=`toast t-${type}`;const ic={success:'check-circle',error:'times-circle',info:'info-circle',warning:'exclamation-triangle'};t.innerHTML=`<i class="fas fa-${ic[type]||'info-circle'}"></i><span>${msg}</span>`;c.appendChild(t);setTimeout(()=>{t.classList.add('exit');setTimeout(()=>t.remove(),300);},dur);}
+
+// ── RIPPLE ──
+document.addEventListener('click',e=>{const b=e.target.closest('button,.nav-item,.chip,.qa-btn,.stat-card,.theme-opt,.dial-btn,.contact-card');if(!b)return;const r=document.createElement('span');r.className='ripple';const rc=b.getBoundingClientRect();const s=Math.max(rc.width,rc.height);r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-rc.left-s/2}px;top:${e.clientY-rc.top-s/2}px;`;b.appendChild(r);setTimeout(()=>r.remove(),700);});
+
+// ── PARTICLES ──
+(function(){const cv=document.getElementById('ptcl-canvas');if(!cv)return;const ctx=cv.getContext('2d');cv.width=window.innerWidth;cv.height=window.innerHeight;const ps=Array.from({length:35},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height+cv.height,sz:Math.random()*2+.4,sp:Math.random()*.7+.25,c:Math.random()>.5?'rgba(0,245,212,':'rgba(255,0,255,',op:Math.random()*.5+.15}));function a(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.y-=p.sp;if(p.y<-8)p.y=cv.height+8;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);ctx.fillStyle=p.c+p.op+')';ctx.fill();});requestAnimationFrame(a);}a();})();
+
+// ── SCREENS ──
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const s=document.getElementById(id);if(s)s.classList.add('active');}
+
+// ── UPDATE POPUP – 6-HOUR LOGIC ──
+function shouldShowUpdatePopup(){
+  if(updatePopupShownThisSession)return false;
+  const k='mv-upd-shown';
+  const last=localStorage.getItem(k);
+  const now=Date.now();
+  if(!last||(now-parseInt(last))>6*3600000){
+    localStorage.setItem(k,now.toString());
+    updatePopupShownThisSession=true;
+    return true;
+  }
+  return false;
+}
+
+window.handleUpdate=function(){const joined=document.getElementById('chk-joined').checked;if(joined){afterUpdate();}else{window.open('https://t.me/Annonymous_Store_707','_blank');setTimeout(afterUpdate,800);}};
+function afterUpdate(){if(authReady){if(CU)showAuthFlow();else{showScreen('sc-auth');showLogin();}}else{showScreen('sc-auth');showLogin();}}
+
+// ── AUTH HELPERS ──
+async function hashPin(pin){const buf=new TextEncoder().encode(pin+'mv-salt-v2');const h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function fmtPhone(p){let d=p.replace(/\D/g,'');if(d.length===11&&d.startsWith('0'))return'+88'+d;if(d.length===13&&d.startsWith('880'))return'+'+d;if(d.length===10)return'+880'+d;return p;}
+function friendlyErr(c){const m={'auth/wrong-password':lang==='bn'?'ভুল পাসওয়ার্ড':'Wrong password','auth/user-not-found':lang==='bn'?'ইউজার পাওয়া যায়নি':'User not found','auth/email-already-in-use':lang==='bn'?'ইমেইল ইতোমধ্যে ব্যবহৃত':'Email already in use','auth/weak-password':lang==='bn'?'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর':'Min 6 characters','auth/invalid-email':lang==='bn'?'ইমেইল সঠিক নয়':'Invalid email','auth/too-many-requests':lang==='bn'?'অনেক বেশি চেষ্টা':'Too many attempts','auth/invalid-credential':lang==='bn'?'ভুল ইমেইল বা পাসওয়ার্ড':'Invalid credentials'};return m[c]||c;}
+
+// ── IMGBB UPLOAD ──
+async function uploadImgBB(file){
+  const fd=new FormData();
+  fd.append('image',file);
+  const res=await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`,{method:'POST',body:fd});
+  const data=await res.json();
+  if(data.success)return data.data.url;
+  throw new Error('ImgBB upload failed');
+}
+
+// ── FIREBASE DATA (UPDATED WITH DATA LOSS GUARD) ──
+async function loadData(uid){
+  try {
+    const ref = doc(db, 'users', uid);
+    const snap = await getDoc(ref);
+    if(snap.exists()){
+      const d = snap.data();
+      
+      // ডাটা লস গার্ড: ডাটাবেজে যদি vault অবজেক্টটি থাকে, তবেই কেবল লোকাল ভ্যারিয়েবলে ডাটা সেট হবে
+      if (d && d.vault) {
+        UP = d.profile || {};
+        VD = Object.assign({facebook:[], google:[], instagram:[], others:[], notes:[]}, d.vault);
+        if(!VD.notes) VD.notes = [];
+        US = Object.assign({theme:'neon', lang:'bn', appLockEnabled:false, appLockPinHash:'', autoLogout:0}, d.settings || {});
+      } else {
+        // যদি ডকুমেন্ট থাকে কিন্তু ভেতরে vault ডাটা না থাকে (ব্যতিক্রমী কেস)
+        toast(lang === 'bn' ? 'ডাটাবেজ ফরম্যাট সঠিক নয়!' : 'Invalid database format!', 'error');
+        return;
+      }
+    } else {
+      // একদম নতুন ইউজারের জন্য প্রথমবার ডাটাবেজে ডকুমেন্ট তৈরি করা
+      await setDoc(ref, {profile:{}, vault:VD, settings:US});
+    }
+    applyTheme(US.theme || curTheme);
+    lang = US.lang || lang;
+    localStorage.setItem('mv-lang', lang);
+    applyLang();
+  } catch (error) {
+    console.error("Data loading failed: ", error);
+    // ইউজারকে অ্যালার্ট দেওয়া যাতে সে বুঝতে পারে ডাটা লোড হয়নি
+    toast(lang === 'bn' ? 'ডাটাবেজ থেকে তথ্য লোড করা যায়নি! ইন্টারনেট চেক করুন।' : 'Failed to load data from database! Check connection.', 'error', 5000);
+  }
+}
+
+async function saveData(){
+  if(!CU) return;
+  
+  // সেফটি চেক: যদি কোনো কারণে লোকাল VD (Vault Data) অবজেক্টটি সম্পূর্ণ খালি বা নাল হয়, তবে সেভ প্রসেস আটকে দেবে
+  if (!VD || (!VD.facebook?.length && !VD.google?.length && !VD.instagram?.length && !VD.others?.length && !VD.notes?.length)) {
+    // যদি ইউজার নিজেই সব ডিলিট করে থাকে তবে আলাদা কথা, কিন্তু লোড না হওয়ার কারণে খালি হলে এটি ব্যাকআপ ধ্বংস হওয়া বাঁচাবে
+    console.warn("Save blocked to prevent accidental overwrite of empty data.");
+    return;
+  }
+  
+  try {
+    await setDoc(doc(db, 'users', CU.uid), {profile:UP, vault:VD}, {merge:true});
+  } catch (error) {
+    console.error("Data saving failed: ", error);
+    toast(lang === 'bn' ? 'তথ্য ক্লাউডে সেভ করা যায়নি!' : 'Failed to sync data to cloud!', 'error');
+  }
+}
+
+async function saveSettings(){
+  if(!CU) return;
+  try {
+    await setDoc(doc(db, 'users', CU.uid), {settings:US}, {merge:true});
+  } catch (error) {
+    console.error("Settings saving failed: ", error);
+  }
+}
+// ── AUTH STATE ──
+onAuthStateChanged(auth,async user=>{
+  CU=user;authReady=true;
+  if(user){
+    await loadData(user.uid);
+    showAuthFlow();
+  }else{
+    if(shouldShowUpdatePopup()){showScreen('sc-update');applyLang();}
+    else{showScreen('sc-auth');showLogin();}
+  }
+});
+
+// ── AUTH FLOW ──
+function showAuthFlow(){if(US.appLockEnabled&&US.appLockPinHash){showScreen('sc-lock');pinBuf='';updPinDots();}else{showWelcome();}}
+function showWelcome(){showScreen('sc-welcome');const name=UP.name||UP.userName||(lang==='bn'?'ব্যবহারকারী':'User');document.getElementById('wlc-name').textContent=name;document.getElementById('wlc-greet').textContent=L('welcome');document.getElementById('wlc-msg').textContent=L('welcomeSub');const av=document.getElementById('wlc-av');const img=UP.image||UP.userImage||'';av.innerHTML=img?`<img src="${img}" alt="u" onerror="this.parentElement.innerHTML='<div class=wlc-ico><i class=fas fa-user></i></div>'">`:`<div class="wlc-ico"><i class="fas fa-user"></i></div>`;setTimeout(goMain,2800);}
+
+// ── DASHBOARD WELCOME POPUP – once per day ──
+function shouldShowDashWelcome(){
+  const k='mv-dash-welcome';
+  const today=new Date().toDateString();
+  const last=localStorage.getItem(k);
+  if(last!==today){localStorage.setItem(k,today);return true;}
+  return false;
+}
+window.closeDashWelcome=function(){
+  const ov=document.getElementById('dash-welcome-ov');
+  if(ov){ov.classList.remove('show');setTimeout(()=>ov.style.display='none',300);}
+};
+function showDashWelcome(){
+  const ov=document.getElementById('dash-welcome-ov');
+  if(ov){ov.style.display='flex';requestAnimationFrame(()=>ov.classList.add('show'));}
+}
+
+window.goMain=function(){
+  showScreen('sc-main');updSbUser();updFavBadge();
+  history.replaceState({page:'home'},'');
+  renderPage('home');resetInact();applyLang();
+  if(shouldShowDashWelcome()){setTimeout(showDashWelcome,700);}
+};
+
+// ── APP LOCK ──
+window.lockApp=function(){if(US.appLockEnabled&&US.appLockPinHash){showScreen('sc-lock');pinBuf='';updPinDots();}else toast(lang==='bn'?'অ্যাপ লক সক্রিয় নেই':'App lock not enabled','warning');};
+function updPinDots(){for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.classList.toggle('on',i<pinBuf.length);}}
+function shakeDots(){document.querySelectorAll('.pin-dot').forEach(d=>{d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),350);});}
+async function procPin(k){if(k==='clr'){pinBuf='';}else if(k==='del'){pinBuf=pinBuf.slice(0,-1);}else if(pinBuf.length<4){pinBuf+=k;}updPinDots();if(pinBuf.length===4){const h=await hashPin(pinBuf);if(h===US.appLockPinHash){pinBuf='';goMain();}else{toast(L('incorrectPin'),'error');shakeDots();setTimeout(()=>{pinBuf='';updPinDots();},600);}}}
+document.getElementById('pin-pad').addEventListener('click',e=>{const k=e.target.closest('.pin-k')?.dataset.k;if(k)procPin(k);});
+document.getElementById('pin-emer').addEventListener('click',()=>showConfirm(L('logout'),lang==='bn'?'লগ আউট করতে নিশ্চিত?':'Confirm logout?',async()=>signOut(auth)));
+
+// ── INACTIVITY ──
+function resetInact(){if(!US.autoLogout||!CU)return;clearTimeout(inactTimer);inactTimer=setTimeout(async()=>{toast(L('autoOut'),'warning',4000);await signOut(auth);},US.autoLogout*60000);}
+['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,resetInact,{passive:true}));
+
+// ── BACK BUTTON ──
+window.addEventListener('popstate',e=>{if(navHist.length>1){navHist.pop();const p=navHist[navHist.length-1];renderPage(p,e.state?.data,true);}else history.pushState({page:'home'},'');});
+history.replaceState({page:'home'},'');
+function go(page,data=null){if(navHist[navHist.length-1]===page)return;navHist.push(page);history.pushState({page,data},'');renderPage(page,data);}
+window.go=go;
+
+// ── SIDEBAR ──
+function updSbUser(){const name=UP.name||UP.userName||'—';const email=CU?.email||'—';const img=UP.image||UP.userImage||'';document.getElementById('sb-name').textContent=name;document.getElementById('sb-email').textContent=email;const av=document.getElementById('sb-av');av.innerHTML=img?`<img src="${img}" alt="u" onerror="this.parentElement.innerHTML='<i class=fas fa-user></i>'">`:`<i class="fas fa-user"></i>`;}
+function updFavBadge(){let n=0;Object.values(VD).flat().forEach(e=>{if(e.isFavorite)n++;});const b=document.getElementById('fav-badge');if(b)b.textContent=n;}
+window.toggleSidebar=function(){const s=document.getElementById('sidebar'),o=document.getElementById('sb-ov');s.classList.toggle('open');o.classList.toggle('open');};
+window.closeSidebar=function(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-ov').classList.remove('open');};
+document.querySelectorAll('.nav-item[data-nav]').forEach(item=>item.addEventListener('click',()=>{go(item.dataset.nav);closeSidebar();}));
+
+// ── FAB ──
+window.toggleFab=function(){const ov=document.getElementById('fab-ov'),dl=document.getElementById('fab-dial'),fb=document.getElementById('fab-btn');const open=dl.classList.contains('open');if(open){closeFab();}else{ov.classList.add('open');dl.classList.add('open');fb.innerHTML='<i class="fas fa-times"></i>';}};
+window.closeFab=function(){document.getElementById('fab-ov').classList.remove('open');document.getElementById('fab-dial').classList.remove('open');document.getElementById('fab-btn').innerHTML='<i class="fas fa-plus"></i>';};
+
+// ── RENDER DISPATCHER ──
+function renderPage(page,data=null,skipHist=false){
+  curPage=page;const ca=document.getElementById('ca');if(!ca)return;ca.innerHTML='';ca.scrollTop=0;
+  document.querySelectorAll('.nav-item[data-nav]').forEach(i=>i.classList.toggle('active',i.dataset.nav===page));
+  document.querySelectorAll('.bnav-item[data-bnav]').forEach(i=>i.classList.toggle('active',i.dataset.bnav===page));
+  const titles={home:lang==='bn'?'হোম':'Home',search:lang==='bn'?'সার্চ':'Search',favorites:lang==='bn'?'প্রিয়':'Favorites',facebook:'Facebook',google:'Google',instagram:'Instagram',others:lang==='bn'?'অন্যান্য':'Others',notes:lang==='bn'?'নোটস':'Notes',generator:lang==='bn'?'পাসওয়ার্ড তৈরি':'Generator',statistics:lang==='bn'?'পরিসংখ্যান':'Statistics',profile:lang==='bn'?'প্রোফাইল':'Profile',settings:lang==='bn'?'সেটিংস':'Settings',contact:lang==='bn'?'যোগাযোগ':'Contact'};
+  document.getElementById('topbar-title').textContent=titles[page]||titles[page.replace(/^add-/,'')]||page;
+  if(page==='home')rHome();
+  else if(page==='search')rSearch();
+  else if(page==='favorites')rFavorites();
+  else if(['facebook','google','instagram','others'].includes(page))rCategory(page);
+  else if(page==='notes')rNotes();
+  else if(page.startsWith('add-'))rAddForm(page.slice(4),data);
+  else if(page==='edit')rEditForm(data?.cat,data?.entry);
+  else if(page==='generator')rGenerator();
+  else if(page==='statistics')rStats();
+  else if(page==='profile')rProfile();
+  else if(page==='settings')rSettings();
+  else if(page==='contact')rContact();
+}
+
+// ── HOME ──
+function rHome(){
+  const ca=document.getElementById('ca');
+  const img=UP.image||UP.userImage||'';const name=UP.name||UP.userName||'';
+  const total=Object.values(VD).flat().length;
+  const favs=Object.values(VD).flat().filter(e=>e.isFavorite).length;
+  const notes=(VD.notes||[]).length;
+  const allPw=Object.values(VD).flat().filter(e=>e.password);
+  const strongPw=allPw.filter(e=>getStr(e.password)>=5);
+  const hp=allPw.length>0?Math.round((strongPw.length/allPw.length)*100):100;
+  const hc=hp>=70?'#00e676':hp>=40?'#ff9800':'#ff1744';
+  const recent=Object.entries(VD).flatMap(([c,a])=>a.map(e=>({...e,_c:c}))).filter(e=>e._c!=='notes').sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,4);
+  ca.innerHTML=`
+  <div class="home-hdr">
+    <div class="home-av">${img?`<img src="${img}" alt="u" onerror="this.style.display='none'">`:`<i class="fas fa-user"></i>`}</div>
+    <div><div class="home-greet">${lang==='bn'?'স্বাগতম, ':'Welcome, '}${name||'User'}!</div><div class="home-sub">${lang==='bn'?'আপনার ভল্ট সুরক্ষিত 🔒':'Your vault is secure 🔒'}</div></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card" onclick="go('search')"><div class="stat-num">${total}</div><div class="stat-lbl">${lang==='bn'?'মোট এন্ট্রি':'Total Entries'}</div></div>
+    <div class="stat-card" onclick="go('favorites')"><div class="stat-num">${favs}</div><div class="stat-lbl">${lang==='bn'?'প্রিয়':'Favorites'}</div></div>
+    <div class="stat-card" onclick="go('notes')"><div class="stat-num">${notes}</div><div class="stat-lbl">${lang==='bn'?'নোটস':'Notes'}</div></div>
+    <div class="stat-card" onclick="go('statistics')"><div class="stat-num" style="color:${hc};-webkit-text-fill-color:${hc};">${hp}%</div><div class="stat-lbl">${lang==='bn'?'স্বাস্থ্য':'Health'}</div></div>
+  </div>
+  <div class="health-card">
+    <div class="health-title"><i class="fas fa-heartbeat" style="color:${hc}"></i> ${L('health')}</div>
+    <div style="display:flex;align-items:center;gap:.9rem;"><div class="health-num" style="color:${hc};-webkit-text-fill-color:${hc};">${hp}%</div><div style="flex:1;"><div class="health-track"><div class="health-fill" style="width:${hp}%;background:${hc};"></div></div></div></div>
+    <div style="font-size:.75rem;color:var(--text3);margin-top:.35rem;">${lang==='bn'?`${strongPw.length} টি শক্তিশালী পাসওয়ার্ড ${allPw.length} টির মধ্যে`:`${strongPw.length} strong passwords out of ${allPw.length}`}</div>
+  </div>
+  <div class="quick-actions">
+    ${[['add-facebook','fab fa-facebook','Facebook'],['add-google','fab fa-google','Google'],['add-instagram','fab fa-instagram','Instagram'],['add-others','fas fa-globe',lang==='bn'?'অন্যান্য':'Others']].map(([n,ic,lb])=>`<button class="qa-btn" onclick="go('${n}')"><i class="${ic}"></i><span>${lb}</span></button>`).join('')}
+  </div>
+  ${recent.length?`<div class="recent-title">${lang==='bn'?'সাম্প্রতিক এন্ট্রি':'Recent Entries'}</div><div class="cards-grid">${recent.map(e=>ecHtml(e,e._c)).join('')}</div>`:''}
+  <div class="ad-banner">
+    <div class="ad-tag">💼 Custom App Development</div>
+    <div class="ad-title">${lang==='bn'?'এরকম অ্যাপ বানাতে চান?':'Want an app like this?'}</div>
+    <div class="ad-desc">${lang==='bn'?'আমাদের দিয়ে আপনার জন্য কাস্টম মোবাইল ওয়েব অ্যাপ তৈরি করান। Firebase, real-time sync, সুন্দর UI সহ। দাম অত্যন্ত সাশ্রয়ী।':'Get your own custom mobile web app built by us — Firebase backend, real-time sync, beautiful UI included. Very affordable pricing.'}</div>
+    <div class="ad-price">$20 — $50</div>
+    <a href="https://t.me/annonymous707" target="_blank" class="ad-btn"><i class="fab fa-telegram"></i> ${lang==='bn'?'Telegram-এ যোগাযোগ করুন':'Contact on Telegram'}</a>
+  </div>`;
+  bindCards();
+}
+
+// ── CATEGORY ──
+function rCategory(cat){
+  const ca=document.getElementById('ca');const entries=VD[cat]||[];
+  const icons={facebook:'fab fa-facebook',google:'fab fa-google',instagram:'fab fa-instagram',others:'fas fa-globe'};
+  const names={facebook:'Facebook',google:'Google',instagram:'Instagram',others:lang==='bn'?'অন্যান্য':'Others'};
+  ca.innerHTML=`<div class="page-hdr"><i class="${icons[cat]}" style="font-size:1.4rem;color:var(--acc);"></i><h2>${names[cat]}</h2><div class="page-hdr-acts"><button class="btn-c btn-edit" style="padding:.5rem 1rem;" onclick="go('add-${cat}')"><i class="fas fa-plus"></i> ${lang==='bn'?'যোগ করুন':'Add'}</button></div></div>
+  ${entries.length===0?`<div class="empty-state"><i class="${icons[cat]}"></i><p>${L('noData')}</p><button class="btn-add-first" onclick="go('add-${cat}')"><i class="fas fa-plus"></i> ${lang==='bn'?'প্রথম এন্ট্রি যোগ করুন':'Add First Entry'}</button></div>`:`<div class="cards-grid">${entries.map(e=>ecHtml(e,cat)).join('')}</div>`}`;
+  bindCards();
+}
+
+// ── NOTES ──
+function rNotes(){
+  const ca=document.getElementById('ca');const notes=VD.notes||[];
+  ca.innerHTML=`<div class="page-hdr"><i class="fas fa-sticky-note" style="font-size:1.4rem;color:var(--acc);"></i><h2>${lang==='bn'?'সিকিউর নোটস':'Secure Notes'}</h2><div class="page-hdr-acts"><button class="btn-c btn-edit" style="padding:.5rem 1rem;" onclick="go('add-notes')"><i class="fas fa-plus"></i> ${lang==='bn'?'নতুন নোট':'New Note'}</button></div></div>
+  ${notes.length===0?`<div class="empty-state"><i class="fas fa-sticky-note"></i><p>${lang==='bn'?'কোনো নোট নেই।':'No notes yet.'}</p><button class="btn-add-first" onclick="go('add-notes')"><i class="fas fa-plus"></i> ${lang==='bn'?'প্রথম নোট লিখুন':'Write First Note'}</button></div>`:`<div class="cards-grid">${notes.map(n=>noteHtml(n)).join('')}</div>`}`;
+  document.querySelectorAll('.nd-btn').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.id;showConfirm(L('deleteConfirm'),L('deleteMsg'),async()=>{VD.notes=VD.notes.filter(n=>n.id!==id);await saveData();toast(L('deleted'),'success');rNotes();});}));
+  document.querySelectorAll('.ne-btn').forEach(b=>b.addEventListener('click',()=>{const n=VD.notes.find(x=>x.id===+b.dataset.id);if(n)go('edit',{cat:'notes',entry:n});}));
+}
+function noteHtml(n){return`<div class="note-card"><div class="note-title">${esc(n.title||'')}</div><div class="note-body">${esc(n.content||'')}</div>${n.tags?`<div class="entry-tags">${(n.tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag-pill">#${t.trim()}</span>`).join('')}</div>`:''}
+<div class="note-date">${n.addedDate?new Date(n.addedDate).toLocaleDateString():''}</div>
+<div class="card-actions"><button class="btn-c btn-edit ne-btn" data-id="${n.id}"><i class="fas fa-edit"></i> ${L('edit')}</button><button class="btn-c btn-del nd-btn" data-id="${n.id}"><i class="fas fa-trash"></i> ${L('delete')}</button></div></div>`;}
+
+// ── FAVORITES ──
+function rFavorites(){
+  const ca=document.getElementById('ca');
+  const favs=Object.entries(VD).flatMap(([c,a])=>a.filter(e=>e.isFavorite).map(e=>({...e,_c:c}))).filter(e=>e._c!=='notes');
+  ca.innerHTML=`<div class="page-hdr"><i class="fas fa-star" style="font-size:1.4rem;color:#ffd700;"></i><h2>${lang==='bn'?'প্রিয় এন্ট্রি':'Favorites'}</h2></div>
+  ${favs.length===0?`<div class="empty-state"><i class="fas fa-star" style="color:#ffd700;"></i><p>${lang==='bn'?'কোনো প্রিয় এন্ট্রি নেই। এন্ট্রিতে ⭐ চাপুন।':'No favorites yet. Tap ⭐ on any entry.'}</p></div>`:`<div class="cards-grid">${favs.map(e=>ecHtml(e,e._c)).join('')}</div>`}`;
+  bindCards();
+}
+
+// ── ENTRY CARD ──
+function ecHtml(e,cat){
+  const ic={facebook:'fab fa-facebook',google:'fab fa-google',instagram:'fab fa-instagram',others:'fas fa-globe'}[cat]||'fas fa-key';
+  const title=e.websiteName||e.firstName||e.title||`${cat} entry`;
+  const expBadge=e.expiryDate?expHtml(e.expiryDate):'';
+  const strBadge=e.password?`<span class="str-badge ${strCls(e.password)}"><i class="fas fa-shield-alt"></i> ${strLbl(e.password)}</span>`:'';
+  const tags=(e.tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag-pill">#${t.trim()}</span>`).join('');
+  const km={firstName:lang==='bn'?'নাম':'First Name',lastName:lang==='bn'?'শেষ নাম':'Last Name',emailOrPhone:lang==='bn'?'ইমেইল/ফোন':'Email/Phone',password:lang==='bn'?'পাসওয়ার্ড':'Password',accountLink:lang==='bn'?'লিংক':'Link',websiteName:lang==='bn'?'ওয়েবসাইট':'Website',username:lang==='bn'?'ইউজারনেম':'Username'};
+  const skip=['id','isFavorite','tags','expiryDate','addedDate','_c'];
+  const rows=Object.entries(e).filter(([k,v])=>!skip.includes(k)&&v).map(([k,v])=>{const isPw=k==='password';return`<div class="data-row"><span class="dr-key">${km[k]||k}</span><span class="dr-val ${isPw?'masked':''}">${isPw?'••••••••':esc(v)}</span><button class="copy-btn" data-v="${esc(v)}"><i class="fas fa-copy"></i></button></div>`;}).join('');
+  return`<div class="entry-card" data-id="${e.id}" data-cat="${cat}">
+  <div class="ec-hdr"><div class="ec-icon"><i class="${ic}"></i></div><div><div class="ec-title">${esc(title)}</div><div class="ec-cat">${cat}</div></div><button class="ec-fav ${e.isFavorite?'fav':''}" data-id="${e.id}" data-cat="${cat}"><i class="${e.isFavorite?'fas':'far'} fa-star"></i></button></div>
+  ${expBadge}${strBadge}${rows}${tags?`<div class="entry-tags">${tags}</div>`:''}
+  <div class="card-actions">
+    <button class="btn-c btn-edit ec-edit" data-id="${e.id}" data-cat="${cat}"><i class="fas fa-edit"></i> ${L('edit')}</button>
+    <button class="btn-c btn-pdf ec-pdf" data-id="${e.id}" data-cat="${cat}"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="btn-c btn-del ec-del" data-id="${e.id}" data-cat="${cat}"><i class="fas fa-trash"></i> ${L('delete')}</button>
+  </div></div>`;}
+function expHtml(d){const now=new Date();const exp=new Date(d);if(exp<now)return`<span class="exp-badge exp-expired"><i class="fas fa-exclamation-triangle"></i> ${L('expired')}</span>`;if(exp<new Date(now.getTime()+30*864e5))return`<span class="exp-badge exp-soon"><i class="fas fa-clock"></i> ${L('expiringSoon')}</span>`;return`<span class="exp-badge exp-ok"><i class="fas fa-calendar-check"></i> ${exp.toLocaleDateString()}</span>`;}
+function bindCards(){
+  const ca=document.getElementById('ca');
+  ca.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.dataset.v).then(()=>{b.innerHTML='<i class="fas fa-check"></i>';toast(L('copied'),'success',1500);setTimeout(()=>b.innerHTML='<i class="fas fa-copy"></i>',1500);});}));
+  ca.querySelectorAll('.ec-fav').forEach(b=>b.addEventListener('click',async()=>{const {id,cat}=b.dataset;const e=(VD[cat]||[]).find(x=>String(x.id)===id);if(!e)return;e.isFavorite=!e.isFavorite;b.className=`ec-fav${e.isFavorite?' fav':''}`;b.innerHTML=`<i class="${e.isFavorite?'fas':'far'} fa-star"></i>`;await saveData();updFavBadge();}));
+  ca.querySelectorAll('.ec-edit').forEach(b=>b.addEventListener('click',()=>{const {id,cat}=b.dataset;const e=(VD[cat]||[]).find(x=>String(x.id)===id);if(e)go('edit',{cat,entry:e});}));
+  ca.querySelectorAll('.ec-pdf').forEach(b=>b.addEventListener('click',()=>{const {id,cat}=b.dataset;const e=(VD[cat]||[]).find(x=>String(x.id)===id);if(e)sharePdf(e,cat);}));
+  ca.querySelectorAll('.ec-del').forEach(b=>b.addEventListener('click',()=>{const {id,cat}=b.dataset;showConfirm(L('deleteConfirm'),L('deleteMsg'),async()=>{VD[cat]=(VD[cat]||[]).filter(x=>String(x.id)!==id);await saveData();toast(L('deleted'),'success');updFavBadge();renderPage(curPage);});}));
+}
+
+// ── STRENGTH ──
+function getStr(pw){let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw))s++;if(/[a-z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;return s;}
+function strLbl(pw){const s=getStr(pw);return s<=2?L('weak'):s<=3?L('fair'):s<=4?L('good'):L('strong');}
+function strCls(pw){const s=getStr(pw);return s<=2?'s-weak':s<=3?'s-fair':s<=4?'s-good':'s-strong';}
+function updStr(pw,barId,lblId){const s=getStr(pw);const bar=document.getElementById(barId);const lbl=document.getElementById(lblId);if(!bar||!lbl)return;const segs=bar.querySelectorAll('.str-seg');const info=s<=2?{n:1,c:'#ff1744',l:L('weak')}:s<=3?{n:2,c:'#ff9800',l:L('fair')}:s<=4?{n:3,c:'#00e676',l:L('good')}:{n:4,c:'#00cfff',l:L('strong')};segs.forEach((seg,i)=>seg.style.background=i<info.n?info.c:'rgba(255,255,255,.1)');lbl.textContent=pw?info.l:'';lbl.style.color=info.c;}
+
+// ── PW TOGGLE ──
+window.eyeToggle=function(id,btn){const inp=document.getElementById(id);if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';const i=btn.querySelector('i');if(i)i.className=show?'fas fa-eye-slash':'fas fa-eye';};
+
+// ── ADD/EDIT FORMS ──
+function rAddForm(cat,pre=null){if(cat==='notes')rNoteForm(null);else rEntryForm(cat,null);}
+function rEditForm(cat,entry){if(cat==='notes')rNoteForm(entry);else rEntryForm(cat,entry);}
+
+function rEntryForm(cat,entry){
+  const ca=document.getElementById('ca');const isEdit=!!entry;
+  const catLbl={facebook:'Facebook',google:'Google',instagram:'Instagram',others:lang==='bn'?'অন্যান্য':'Others'}[cat]||cat;
+  const v=k=>esc(entry?entry[k]||'':'');
+  let dynHtml='';
+  if(cat==='others'&&isEdit){const skip=['id','isFavorite','tags','expiryDate','addedDate','websiteName','username','password','firstName','lastName','emailOrPhone','accountLink'];Object.keys(entry||{}).filter(k=>!skip.includes(k)).forEach(k=>{dynHtml+=`<div class="dyn-row"><input type="text" class="dk" value="${esc(k)}"><input type="text" class="dv" value="${esc(entry[k]||'')}"><button type="button" class="rm-btn" onclick="this.parentElement.remove()"><i class="fas fa-minus"></i></button></div>`;});}
+  ca.innerHTML=`<div class="form-panel">
+  <div class="fp-title">${isEdit?L('edit'):lang==='bn'?'নতুন যোগ করুন':'Add New'} — ${catLbl}</div>
+  <div class="fp-sub">${isEdit?(lang==='bn'?'তথ্য আপডেট করুন':'Update entry'):(lang==='bn'?'নতুন তথ্য যোগ করুন':'Fill in the details')}</div>
+  <form id="ef">
+  ${cat!=='others'?`
+  <div class="form-row">
+    <div class="form-group"><label>${lang==='bn'?'প্রথম নাম (ঐচ্ছিক)':'First Name (optional)'}</label><input type="text" name="firstName" value="${v('firstName')}"></div>
+    <div class="form-group"><label>${lang==='bn'?'শেষ নাম (ঐচ্ছিক)':'Last Name (optional)'}</label><input type="text" name="lastName" value="${v('lastName')}"></div>
+  </div>
+  <div class="form-group"><label>${lang==='bn'?'ইমেইল বা ফোন *':'Email or Phone *'}</label><input type="text" name="emailOrPhone" value="${v('emailOrPhone')}" required></div>
+  <div class="form-group"><label>${lang==='bn'?'পাসওয়ার্ড *':'Password *'}</label>
+    <div class="pw-wrap"><input type="password" name="password" id="epw" value="${v('password')}" required><button type="button" class="eye" onclick="eyeToggle('epw',this)"><i class="fas fa-eye"></i></button></div>
+    <div class="str-bar" id="esb"><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div></div>
+    <div class="str-lbl" id="esl"></div>
+  </div>
+  <div class="form-group"><label>${lang==='bn'?'অ্যাকাউন্ট লিংক (ঐচ্ছিক)':'Account Link (optional)'}</label><input type="url" name="accountLink" value="${v('accountLink')}" placeholder="https://"></div>`:`
+  <div class="form-group"><label>${lang==='bn'?'ওয়েবসাইটের নাম':'Website Name'}</label><input type="text" name="websiteName" value="${v('websiteName')}"></div>
+  <div class="form-group"><label>${lang==='bn'?'ইউজারনেম/ইমেইল':'Username/Email'}</label><input type="text" name="username" value="${v('username')}"></div>
+  <div class="form-group"><label>${lang==='bn'?'পাসওয়ার্ড':'Password'}</label>
+    <div class="pw-wrap"><input type="password" name="password" id="epw" value="${v('password')}"><button type="button" class="eye" onclick="eyeToggle('epw',this)"><i class="fas fa-eye"></i></button></div>
+    <div class="str-bar" id="esb"><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div></div>
+    <div class="str-lbl" id="esl"></div>
+  </div>
+  <div id="dyn-fields">${dynHtml}</div>
+  <button type="button" class="add-field-btn" id="afb"><i class="fas fa-plus"></i> ${lang==='bn'?'আরও তথ্য যোগ করুন':'Add More Fields'}</button>`}
+  <div class="form-row">
+    <div class="form-group"><label>${lang==='bn'?'ট্যাগ (কমা দিয়ে)':'Tags (comma separated)'}</label><input type="text" name="tags" value="${v('tags')}" placeholder="work, personal"><div class="hint">${lang==='bn'?'উদা: কাজ, ব্যক্তিগত':'e.g. work, personal'}</div></div>
+    <div class="form-group"><label>${lang==='bn'?'মেয়াদ শেষের তারিখ':'Expiry Date (optional)'}</label><input type="date" name="expiryDate" value="${v('expiryDate')}"></div>
+  </div>
+  <button type="submit" class="btn-submit">${isEdit?L('updated'):L('save')} <i class="fas fa-save"></i></button>
+  <button type="button" class="btn-sec" onclick="history.back()"><i class="fas fa-arrow-left"></i> ${L('cancel')}</button>
+  </form></div>`;
+  const epw=document.getElementById('epw');
+  if(epw){if(entry?.password)updStr(entry.password,'esb','esl');epw.addEventListener('input',e=>updStr(e.target.value,'esb','esl'));}
+  document.getElementById('afb')?.addEventListener('click',()=>{const df=document.getElementById('dyn-fields');const div=document.createElement('div');div.className='dyn-row';div.innerHTML=`<input type="text" class="dk" placeholder="${lang==='bn'?'নাম':'Field name'}"><input type="text" class="dv" placeholder="${lang==='bn'?'তথ্য':'Value'}"><button type="button" class="rm-btn" onclick="this.parentElement.remove()"><i class="fas fa-minus"></i></button>`;df.appendChild(div);});
+  document.getElementById('ef').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+    const fd=new FormData(e.target);const obj={id:entry?entry.id:Date.now(),isFavorite:entry?.isFavorite||false,addedDate:entry?.addedDate||new Date().toISOString()};
+    fd.forEach((val,key)=>{if(val)obj[key]=val;});
+    if(cat==='others'){document.querySelectorAll('.dyn-row').forEach(r=>{const k=r.querySelector('.dk')?.value.trim();const v=r.querySelector('.dv')?.value.trim();if(k&&v)obj[k]=v;});}
+    if(!VD[cat])VD[cat]=[];
+    if(entry){const idx=VD[cat].findIndex(x=>x.id===entry.id);if(idx!==-1)VD[cat][idx]=obj;else VD[cat].push(obj);}else VD[cat].push(obj);
+    await saveData();toast(entry?L('updated'):L('saved'),'success');updFavBadge();go(cat);
+  });
+}
+
+function rNoteForm(note){
+  const ca=document.getElementById('ca');const isEdit=!!note;
+  ca.innerHTML=`<div class="form-panel">
+  <div class="fp-title">${isEdit?(lang==='bn'?'নোট এডিট':'Edit Note'):(lang==='bn'?'নতুন নোট':'New Note')}</div>
+  <form id="nf">
+    <div class="form-group"><label>${lang==='bn'?'শিরোনাম *':'Title *'}</label><input type="text" name="title" value="${esc(note?.title||'')}" required placeholder="${lang==='bn'?'নোটের শিরোনাম':'Note title'}"></div>
+    <div class="form-group"><label>${lang==='bn'?'বিষয়বস্তু *':'Content *'}</label><textarea name="content" rows="6" required placeholder="${lang==='bn'?'নোট লিখুন...':'Write your note here...'}">${esc(note?.content||'')}</textarea></div>
+    <div class="form-group"><label>${lang==='bn'?'ট্যাগ (ঐচ্ছিক)':'Tags (optional)'}</label><input type="text" name="tags" value="${esc(note?.tags||'')}" placeholder="personal, work, idea"></div>
+    <button type="submit" class="btn-submit">${isEdit?L('updated'):L('save')}</button>
+    <button type="button" class="btn-sec" onclick="history.back()"><i class="fas fa-arrow-left"></i> ${L('cancel')}</button>
+  </form></div>`;
+  document.getElementById('nf').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);const obj={id:note?note.id:Date.now(),title:fd.get('title'),content:fd.get('content'),tags:fd.get('tags')||'',addedDate:note?.addedDate||new Date().toISOString()};if(!VD.notes)VD.notes=[];if(note){const idx=VD.notes.findIndex(n=>n.id===note.id);if(idx!==-1)VD.notes[idx]=obj;else VD.notes.push(obj);}else VD.notes.push(obj);await saveData();toast(note?L('updated'):L('saved'),'success');go('notes');});
+}
+
+// ── SEARCH ──
+function rSearch(){
+  const ca=document.getElementById('ca');
+  ca.innerHTML=`<div class="search-hdr"><div class="search-box"><i class="fas fa-search"></i><input type="text" id="si" placeholder="${lang==='bn'?'খুঁজুন...':'Search...'}" autocomplete="off"></div><button class="btn-filter" id="advBtn"><i class="fas fa-sliders-h"></i> ${lang==='bn'?'ফিল্টার':'Filter'}</button></div>
+  <div class="chips" id="chips">${['all','facebook','google','instagram','others','notes'].map(c=>`<span class="chip ${c==='all'?'active':''}" data-chip="${c}">${c==='all'?(lang==='bn'?'সব':'All'):c.charAt(0).toUpperCase()+c.slice(1)}</span>`).join('')}</div>
+  <div class="adv-panel" id="advP">
+    <div class="adv-grid">
+      <div><label style="font-size:.75rem;color:var(--text3);">${lang==='bn'?'পাসওয়ার্ড শক্তি':'Strength'}</label><select class="adv-sel" id="fs"><option value="">—</option><option value="weak">${L('weak')}</option><option value="fair">${L('fair')}</option><option value="good">${L('good')}</option><option value="strong">${L('strong')}</option></select></div>
+      <div><label style="font-size:.75rem;color:var(--text3);">${lang==='bn'?'সর্ট':'Sort'}</label><select class="adv-sel" id="fso"><option value="newest">${lang==='bn'?'সবচেয়ে নতুন':'Newest'}</option><option value="oldest">${lang==='bn'?'পুরনো':'Oldest'}</option><option value="az">A→Z</option><option value="za">Z→A</option></select></div>
+      <div><label style="font-size:.75rem;color:var(--text3);">${lang==='bn'?'বিশেষ':'Special'}</label><select class="adv-sel" id="fsp"><option value="">—</option><option value="favorites">${lang==='bn'?'শুধু প্রিয়':'Favorites Only'}</option><option value="expiring">${lang==='bn'?'মেয়াদ শেষ হওয়া':'Expiring'}</option><option value="nopass">${lang==='bn'?'পাসওয়ার্ড নেই':'No Password'}</option></select></div>
+      <div><label style="font-size:.75rem;color:var(--text3);">${lang==='bn'?'ট্যাগ':'Tag'}</label><input class="adv-sel" type="text" id="ft" placeholder="${lang==='bn'?'ট্যাগ':'Tag'}"></div>
+    </div>
+  </div>
+  <div id="sr" class="cards-grid"></div>`;
+  document.getElementById('advBtn').addEventListener('click',()=>document.getElementById('advP').classList.toggle('open'));
+  document.querySelectorAll('.chip[data-chip]').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.chip[data-chip]').forEach(x=>x.classList.remove('active'));c.classList.add('active');doSearch();}));
+  ['fs','fso','fsp','ft'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('change',doSearch);el.addEventListener('input',doSearch);}});
+  document.getElementById('si').addEventListener('input',doSearch);
+  document.getElementById('si').focus();
+  doSearch();
+  function doSearch(){
+    const q=(document.getElementById('si')?.value||'').toLowerCase().trim();
+    const cat=document.querySelector('.chip.active')?.dataset.chip||'all';
+    const str=document.getElementById('fs')?.value||'';
+    const sort=document.getElementById('fso')?.value||'newest';
+    const sp=document.getElementById('fsp')?.value||'';
+    const tag=(document.getElementById('ft')?.value||'').toLowerCase().trim();
+    let res=[];
+    (cat==='all'?Object.keys(VD):[cat]).forEach(c=>{(VD[c]||[]).forEach(e=>{const s=[e.websiteName,e.firstName,e.lastName,e.emailOrPhone,e.username,e.title,e.content,e.tags].filter(Boolean).join(' ').toLowerCase();if(q&&!s.includes(q))return;if(tag&&!(e.tags||'').toLowerCase().includes(tag))return;if(sp==='favorites'&&!e.isFavorite)return;if(sp==='expiring'&&(!e.expiryDate||new Date(e.expiryDate)>new Date(Date.now()+30*864e5)))return;if(sp==='nopass'&&e.password)return;if(str&&e.password){const sv=getStr(e.password);if(str==='weak'&&sv>2)return;if(str==='fair'&&(sv<=2||sv>3))return;if(str==='good'&&(sv<=3||sv>4))return;if(str==='strong'&&sv<=4)return;}res.push({...e,_c:c});});});
+    if(sort==='newest')res.sort((a,b)=>(b.id||0)-(a.id||0));else if(sort==='oldest')res.sort((a,b)=>(a.id||0)-(b.id||0));else if(sort==='az')res.sort((a,b)=>(a.websiteName||a.firstName||a.title||'').localeCompare(b.websiteName||b.firstName||b.title||''));else if(sort==='za')res.sort((a,b)=>(b.websiteName||b.firstName||b.title||'').localeCompare(a.websiteName||a.firstName||a.title||''));
+    const rc=document.getElementById('sr');if(!rc)return;
+    if(res.length===0)rc.innerHTML=`<div class="no-res"><i class="fas fa-search"></i><p>${lang==='bn'?'কোনো ফলাফল পাওয়া যায়নি।':'No results found.'}</p></div>`;
+    else{rc.innerHTML=res.map(e=>e._c==='notes'?noteHtml(e):ecHtml(e,e._c)).join('');bindCards();document.querySelectorAll('.nd-btn').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.id;showConfirm(L('deleteConfirm'),L('deleteMsg'),async()=>{VD.notes=VD.notes.filter(n=>n.id!==id);await saveData();toast(L('deleted'),'success');doSearch();});}));document.querySelectorAll('.ne-btn').forEach(b=>b.addEventListener('click',()=>{const n=VD.notes.find(x=>x.id===+b.dataset.id);if(n)go('edit',{cat:'notes',entry:n});}));}
+  }
+}
+
+// ── GENERATOR ──
+function rGenerator(){
+  const ca=document.getElementById('ca');
+  ca.innerHTML=`<div class="form-panel gen-panel">
+  <div class="fp-title"><i class="fas fa-key"></i> ${lang==='bn'?'পাসওয়ার্ড জেনারেটর':'Password Generator'}</div>
+  <div class="fp-sub">${lang==='bn'?'শক্তিশালী ও নিরাপদ পাসওয়ার্ড তৈরি করুন':'Generate a strong, secure password'}</div>
+  <div class="gen-disp"><div class="gen-pw" id="gout">${genPw(16,true,true,true,true)}</div><button class="gen-copy" onclick="copyGen()"><i class="fas fa-copy"></i> ${lang==='bn'?'কপি':'Copy'}</button></div>
+  <div class="gen-len"><div class="gen-len-top"><span class="gen-len-lbl">${lang==='bn'?'দৈর্ঘ্য':'Length'}</span><span class="gen-len-val" id="glen">16</span></div><input type="range" class="gen-slider" id="gsl" min="8" max="32" value="16"></div>
+  <div class="gen-opts">
+    <label class="gen-opt"><input type="checkbox" id="ou" checked><span class="gen-opt-lbl">${lang==='bn'?'বড় হাতের (A-Z)':'Uppercase (A-Z)'}</span></label>
+    <label class="gen-opt"><input type="checkbox" id="ol" checked><span class="gen-opt-lbl">${lang==='bn'?'ছোট হাতের (a-z)':'Lowercase (a-z)'}</span></label>
+    <label class="gen-opt"><input type="checkbox" id="on" checked><span class="gen-opt-lbl">${lang==='bn'?'সংখ্যা (0-9)':'Numbers (0-9)'}</span></label>
+    <label class="gen-opt"><input type="checkbox" id="os" checked><span class="gen-opt-lbl">${lang==='bn'?'চিহ্ন (!@#...)':'Symbols (!@#...)'}</span></label>
+  </div>
+  <button class="btn-gen" onclick="refreshGen()"><i class="fas fa-sync-alt"></i> ${lang==='bn'?'নতুন তৈরি করুন':'Generate New'}</button>
+  </div>`;
+  document.getElementById('gsl').addEventListener('input',e=>{document.getElementById('glen').textContent=e.target.value;refreshGen();});
+  ['ou','ol','on','os'].forEach(id=>document.getElementById(id)?.addEventListener('change',refreshGen));
+}
+function genPw(len,u,l,n,s){let c='';if(u)c+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';if(l)c+='abcdefghijklmnopqrstuvwxyz';if(n)c+='0123456789';if(s)c+='!@#$%^&*()_+-=[]{}|;:,.<>?';if(!c)c='abcdefghijklmnopqrstuvwxyz';let pw='';const a=new Uint32Array(len);crypto.getRandomValues(a);for(let i=0;i<len;i++)pw+=c[a[i]%c.length];return pw;}
+window.refreshGen=function(){const l=parseInt(document.getElementById('gsl')?.value||16);const pw=genPw(l,document.getElementById('ou')?.checked,document.getElementById('ol')?.checked,document.getElementById('on')?.checked,document.getElementById('os')?.checked);const o=document.getElementById('gout');if(o)o.textContent=pw;};
+window.copyGen=function(){const pw=document.getElementById('gout')?.textContent;if(pw)navigator.clipboard.writeText(pw).then(()=>toast(L('copied'),'success',1500));};
+
+// ── STATS ──
+function rStats(){
+  const ca=document.getElementById('ca');const cats=['facebook','google','instagram','others'];
+  const total=Object.values(VD).flat().length;
+  const cc=cats.map(c=>({n:c,count:(VD[c]||[]).length}));const mx=Math.max(...cc.map(c=>c.count),1);
+  const allPw=Object.values(VD).flat().filter(e=>e.password);
+  const sd={weak:0,fair:0,good:0,strong:0};allPw.forEach(e=>{const s=getStr(e.password);if(s<=2)sd.weak++;else if(s<=3)sd.fair++;else if(s<=4)sd.good++;else sd.strong++;});
+  const fav=Object.values(VD).flat().filter(e=>e.isFavorite).length;
+  const now=new Date();
+  const exp=Object.values(VD).flat().filter(e=>e.expiryDate&&new Date(e.expiryDate)<now).length;
+  const soon=Object.values(VD).flat().filter(e=>e.expiryDate&&new Date(e.expiryDate)>=now&&new Date(e.expiryDate)<new Date(now.getTime()+30*864e5)).length;
+  const dt=allPw.length||1;const segs=[{l:L('weak'),v:sd.weak,c:'#ff1744'},{l:L('fair'),v:sd.fair,c:'#ff9800'},{l:L('good'),v:sd.good,c:'#00e676'},{l:L('strong'),v:sd.strong,c:'#00cfff'}];
+  let off=0;const sp=segs.map(s=>{const p=(s.v/dt)*100;const o=off;off+=p;return{...s,p,o};});
+  const conic=sp.map(s=>`${s.c} ${s.o.toFixed(1)}% ${(s.o+s.p).toFixed(1)}%`).join(', ');
+  ca.innerHTML=`<div class="page-hdr"><i class="fas fa-chart-pie" style="font-size:1.4rem;color:var(--acc);"></i><h2>${lang==='bn'?'পরিসংখ্যান':'Statistics'}</h2></div>
+  <div class="stat-page-grid">
+    <div class="stat-panel"><div class="sp-title"><i class="fas fa-database"></i> ${lang==='bn'?'ক্যাটাগরি':'Categories'}</div>${cc.map(c=>`<div class="cat-bar-row"><span class="cat-bar-lbl">${c.n}</span><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${Math.round((c.count/mx)*100)}%;"></div></div><span class="cat-bar-n">${c.count}</span></div>`).join('')}</div>
+    <div class="stat-panel"><div class="sp-title"><i class="fas fa-shield-alt"></i> ${lang==='bn'?'পাসওয়ার্ড শক্তি':'Strength'}</div>
+      <div class="donut-wrap"><div style="width:124px;height:124px;border-radius:50%;background:conic-gradient(${conic},rgba(255,255,255,.05) 100%);position:relative;"><div style="position:absolute;inset:20%;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:var(--acc);">${allPw.length}</div></div></div>
+      <div class="legend">${segs.map(s=>`<div class="leg-item"><span class="leg-dot" style="background:${s.c}"></span>${s.l}: ${s.v}</div>`).join('')}</div>
+    </div>
+    <div class="stat-panel"><div class="big-stat"><div class="bsn">${total}</div><div class="bsl">${lang==='bn'?'মোট এন্ট্রি':'Total Entries'}</div></div></div>
+    <div class="stat-panel"><div class="big-stat"><div class="bsn" style="color:#ffd700;-webkit-text-fill-color:#ffd700;">${fav}</div><div class="bsl">${lang==='bn'?'প্রিয় এন্ট্রি':'Favorites'}</div></div></div>
+    <div class="stat-panel"><div class="big-stat"><div class="bsn" style="color:#ff1744;-webkit-text-fill-color:#ff1744;">${exp}</div><div class="bsl">${lang==='bn'?'মেয়াদ উত্তীর্ণ':'Expired'}</div></div></div>
+    <div class="stat-panel"><div class="big-stat"><div class="bsn" style="color:#ff9800;-webkit-text-fill-color:#ff9800;">${soon}</div><div class="bsl">${lang==='bn'?'শীঘ্রই শেষ':'Expiring Soon'}</div></div></div>
+  </div>`;
+}
+
+// ── PROFILE (with ImgBB upload) ──
+function rProfile(){
+  const ca=document.getElementById('ca');const p=UP;const img=p.image||p.userImage||'';
+  ca.innerHTML=`<div class="form-panel">
+  <div class="fp-title">${lang==='bn'?'আমার প্রোফাইল':'My Profile'}</div>
+  <div style="text-align:center;margin-bottom:1.4rem;">
+    <div class="prof-img-prev" id="pip">${img?`<img src="${img}" alt="p">`:`<i class="fas fa-user"></i>`}</div>
+  </div>
+  <form id="pf">
+    <div class="form-group">
+      <label>${lang==='bn'?'প্রোফাইল ছবি':'Profile Photo'}</label>
+      <div class="img-upload-area" id="imgUploadArea" onclick="document.getElementById('imgFileInput').click()" role="button" tabindex="0">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <span class="iua-title">${lang==='bn'?'ছবি আপলোড করুন':'Upload Photo'}</span>
+        <span class="iua-sub">${lang==='bn'?'JPG, PNG, GIF — সর্বোচ্চ 5MB':'JPG, PNG, GIF — max 5MB'}</span>
+      </div>
+      <input type="file" id="imgFileInput" accept="image/*" style="display:none">
+      <input type="hidden" name="userImage" id="piurl" value="${esc(p.userImage||p.image||'')}">
+      <div class="img-upload-status" id="imgUploadStatus"></div>
+    </div>
+    <div class="form-group"><label>${lang==='bn'?'আপনার নাম':'Your Name'}</label><input type="text" name="userName" value="${esc(p.userName||p.name||'')}"></div>
+    <div class="form-group"><label>${lang==='bn'?'ঠিকানা':'Address'}</label><input type="text" name="userAddress" value="${esc(p.userAddress||p.address||'')}"></div>
+    <div class="form-group"><label>${lang==='bn'?'জন্ম তারিখ':'Date of Birth'}</label><input type="date" name="userDob" value="${esc(p.userDob||p.dob||'')}"></div>
+    <button type="submit" class="btn-submit"><i class="fas fa-save"></i> ${lang==='bn'?'প্রোফাইল সেভ করুন':'Save Profile'}</button>
+  </form></div>`;
+
+  // ImgBB upload handler
+  document.getElementById('imgFileInput').addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;
+    if(file.size>5*1024*1024){toast(lang==='bn'?'ফাইল ৫MB এর বেশি!':'File too large (max 5MB)','error');return;}
+    const area=document.getElementById('imgUploadArea');
+    const status=document.getElementById('imgUploadStatus');
+    area.style.opacity='.55';area.style.pointerEvents='none';
+    status.innerHTML=`<i class="fas fa-spinner fa-spin" style="color:var(--acc)"></i> <span style="color:var(--text2)">${lang==='bn'?'আপলোড হচ্ছে...':'Uploading...'}</span>`;
+    try{
+      const url=await uploadImgBB(file);
+      document.getElementById('piurl').value=url;
+      document.getElementById('pip').innerHTML=`<img src="${url}" alt="profile" onerror="this.parentElement.innerHTML='<i class=fas\\ fa-user></i>'">`;
+      status.innerHTML=`<i class="fas fa-check-circle" style="color:#00e676"></i> <span style="color:#00e676">${lang==='bn'?'আপলোড সফল!':'Upload successful!'}</span>`;
+      toast(lang==='bn'?'ছবি আপলোড হয়েছে!':'Photo uploaded!','success');
+      setTimeout(()=>{status.innerHTML='';},2500);
+    }catch(err){
+      status.innerHTML=`<i class="fas fa-times-circle" style="color:#ff1744"></i> <span style="color:#ff1744">${lang==='bn'?'আপলোড ব্যর্থ হয়েছে':'Upload failed'}</span>`;
+      toast(lang==='bn'?'আপলোড ব্যর্থ হয়েছে':'Upload failed','error');
+    }finally{area.style.opacity='1';area.style.pointerEvents='auto';}
+  });
+
+  document.getElementById('pf').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> সেভ হচ্ছে...';
+    const fd=new FormData(e.target);
+    fd.forEach((v,k)=>{UP[k]=v;});
+    if(UP.userImage)UP.image=UP.userImage;
+    if(UP.userName)UP.name=UP.userName;
+    await saveData();updSbUser();
+    toast(L('profileSaved'),'success');
+    btn.disabled=false;btn.innerHTML=`<i class="fas fa-save"></i> ${lang==='bn'?'প্রোফাইল সেভ করুন':'Save Profile'}`;
+    go('home');
+  });
+}
+
+// ── SETTINGS ──
+function rSettings(){
+  const ca=document.getElementById('ca');
+  const thOpts=Object.entries(THEMES).map(([k,v])=>`<div class="theme-opt ${curTheme===k?'sel':''}" data-t="${k}"><div class="theme-sw" style="background:${v.sw};"></div><div class="theme-n">${v.name}</div></div>`).join('');
+  ca.innerHTML=`
+  <div class="sett-sec"><div class="sett-sec-title"><i class="fas fa-palette"></i> ${lang==='bn'?'থিম':'Theme'}</div><div class="theme-grid">${thOpts}</div></div>
+  <div class="sett-sec"><div class="sett-sec-title"><i class="fas fa-language"></i> ${lang==='bn'?'ভাষা':'Language'}</div>
+    <div class="sett-item"><div><div class="sett-lbl">${lang==='bn'?'অ্যাপের ভাষা':'App Language'}</div><div class="sett-sub">${lang==='bn'?'বাংলা বা ইংরেজি':'Bengali or English'}</div></div><select class="sel-inp" style="width:auto;" id="ls"><option value="bn" ${lang==='bn'?'selected':''}>বাংলা</option><option value="en" ${lang==='en'?'selected':''}>English</option></select></div>
+  </div>
+  <div class="sett-sec"><div class="sett-sec-title"><i class="fas fa-lock"></i> ${lang==='bn'?'অ্যাপ লক':'App Lock'}</div>
+    <div class="sett-item"><div><div class="sett-lbl">${lang==='bn'?'PIN লক সক্রিয় করুন':'Enable PIN Lock'}</div><div class="sett-sub">${lang==='bn'?'প্রতিবার খোলার সময় PIN চাওয়া হবে':'PIN required every time app opens'}</div></div><label class="toggle-sw"><input type="checkbox" id="lt" ${US.appLockEnabled?'checked':''}><span class="toggle-sl"></span></label></div>
+    <div class="pin-btns" id="pba" style="${US.appLockEnabled?'':'display:none;'}"><button class="btn-success" onclick="setupPin()"><i class="fas fa-key"></i> ${lang==='bn'?'নতুন PIN সেট করুন':'Set New PIN'}</button><button class="btn-danger" onclick="clearPinFn()"><i class="fas fa-times"></i> ${lang==='bn'?'PIN সরান':'Remove PIN'}</button></div>
+  </div>
+  <div class="sett-sec"><div class="sett-sec-title"><i class="fas fa-clock"></i> ${lang==='bn'?'স্বয়ংক্রিয় লগ আউট':'Auto Logout'}</div>
+    <div class="sett-item"><div><div class="sett-lbl">${lang==='bn'?'নিষ্ক্রিয়তায় লগ আউট':'Logout on Inactivity'}</div><div class="sett-sub">${lang==='bn'?'নির্দিষ্ট সময় পর লগ আউট':'Auto logout after set time'}</div></div>
+    <select class="sel-inp" style="width:auto;" id="als"><option value="0" ${!US.autoLogout?'selected':''}>${lang==='bn'?'বন্ধ':'Off'}</option><option value="5" ${US.autoLogout===5?'selected':''}>5 min</option><option value="10" ${US.autoLogout===10?'selected':''}>10 min</option><option value="15" ${US.autoLogout===15?'selected':''}>15 min</option><option value="30" ${US.autoLogout===30?'selected':''}>30 min</option></select></div>
+  </div>
+  <div class="sett-sec"><div class="sett-sec-title"><i class="fas fa-exclamation-triangle" style="color:#ff1744;"></i> ${lang==='bn'?'বিপজ্জনক জোন':'Danger Zone'}</div>
+    <div class="sett-item"><div><div class="sett-lbl">${lang==='bn'?'অ্যাকাউন্ট ডিলিট করুন':'Delete Account'}</div><div class="sett-sub">${lang==='bn'?'এই কাজ অপরিবর্তনীয়':'This action is irreversible'}</div></div><button class="btn-danger" onclick="delAccFlow()"><i class="fas fa-trash"></i> ${lang==='bn'?'ডিলিট':'Delete'}</button></div>
+  </div>`;
+  ca.querySelectorAll('.theme-opt').forEach(o=>o.addEventListener('click',()=>{ca.querySelectorAll('.theme-opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');applyTheme(o.dataset.t);US.theme=o.dataset.t;saveSettings();}));
+  document.getElementById('ls')?.addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('mv-lang',lang);US.lang=lang;saveSettings();applyLang();rSettings();});
+  document.getElementById('lt')?.addEventListener('change',e=>{US.appLockEnabled=e.target.checked;saveSettings();document.getElementById('pba').style.display=e.target.checked?'flex':'none';if(!e.target.checked){US.appLockPinHash='';saveSettings();}});
+  document.getElementById('als')?.addEventListener('change',e=>{US.autoLogout=parseInt(e.target.value);saveSettings();resetInact();});
+}
+window.setupPin=async function(){const pin=prompt(lang==='bn'?'নতুন 4-সংখ্যার PIN লিখুন:':'Enter new 4-digit PIN:');if(!pin||pin.length<4||!/^\d+$/.test(pin)){toast(lang==='bn'?'কমপক্ষে 4 সংখ্যার PIN দিন':'PIN must be at least 4 digits','error');return;}US.appLockPinHash=await hashPin(pin);US.appLockEnabled=true;await saveSettings();toast(L('pinSet'),'success');};
+window.clearPinFn=async function(){US.appLockPinHash='';US.appLockEnabled=false;await saveSettings();toast(L('pinCleared'),'info');rSettings();};
+
+// ── CONTACT ──
+function rContact(){
+  const ca=document.getElementById('ca');
+  ca.innerHTML=`
+  <div class="page-hdr"><i class="fas fa-headset" style="font-size:1.4rem;color:var(--acc);"></i><h2>${lang==='bn'?'যোগাযোগ':'Contact Us'}</h2></div>
+  <div style="color:var(--text2);font-size:.83rem;margin-bottom:1.1rem;">${lang==='bn'?'আমাদের সাথে যোগাযোগ করুন যেকোনো প্ল্যাটফর্মে:':'Reach us on any of these platforms:'}</div>
+  <div class="contact-grid">
+    <a href="https://www.facebook.com/parvez.akanda.2025" target="_blank" class="contact-card">
+      <i class="fab fa-facebook" style="color:#1877f2;"></i><span>Facebook</span>
+    </a>
+    <a href="https://wa.me/8801600039783" target="_blank" class="contact-card">
+      <i class="fab fa-whatsapp" style="color:#25d366;font-size:2.2rem;"></i>
+      <span>WhatsApp</span>
+      <span style="font-size:.7rem;color:var(--text3);">+8801600039783</span>
+    </a>
+    <a href="https://t.me/annonymous707" target="_blank" class="contact-card">
+      <i class="fab fa-telegram" style="color:#2ca5e0;"></i><span>Telegram</span>
+    </a>
+    <a href="https://t.me/Annonymous_Store_707" target="_blank" class="contact-card">
+      <i class="fas fa-store" style="color:var(--acc);"></i>
+      <span>${lang==='bn'?'আমাদের চ্যানেল':'Our Channel'}</span>
+    </a>
+  </div>`;
+}
+
+// ── AUTH VIEWS ──
+function showLogin(){
+  const c=document.getElementById('auth-view');
+  c.innerHTML=`<div class="auth-view"><div class="auth-h">${lang==='bn'?'আবার স্বাগতম!':'Welcome Back!'}</div><div class="auth-sub">${lang==='bn'?'আপনার অ্যাকাউন্টে লগ ইন করুন':'Sign in to your vault'}</div>
+  <form id="lf" autocomplete="off">
+    <div class="fgrp"><input type="email" id="le" placeholder=" " required autocomplete="email"><label>${lang==='bn'?'আপনার ইমেইল':'Your Email'}</label></div>
+    <div class="fgrp"><input type="password" id="lp" placeholder=" " required><label>${lang==='bn'?'মাস্টার পাসওয়ার্ড':'Master Password'}</label><button type="button" class="eye" onclick="eyeToggle('lp',this)"><i class="fas fa-eye"></i></button></div>
+    <div class="str-bar" id="lsb"><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div></div>
+    <div class="str-lbl" id="lsl"></div>
+    <a class="auth-lnk" id="fl">${lang==='bn'?'পাসওয়ার্ড ভুলে গেছেন?':'Forgot Password?'}</a>
+    <button type="submit" class="btn-auth">${lang==='bn'?'লগ ইন করুন':'Login'}</button>
+  </form>
+  <div class="auth-sw">${lang==='bn'?'অ্যাকাউন্ট নেই?':'No account?'} <span onclick="showReg()">${lang==='bn'?'রেজিস্ট্রেশন করুন':'Register'}</span></div></div>`;
+  document.getElementById('lp').addEventListener('input',e=>updStr(e.target.value,'lsb','lsl'));
+  document.getElementById('fl').addEventListener('click',showForgot);
+  document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('button[type=submit]');btn.textContent=lang==='bn'?'লগ ইন হচ্ছে...':'Signing in...';btn.disabled=true;try{await signInWithEmailAndPassword(auth,document.getElementById('le').value.trim(),document.getElementById('lp').value);}catch(err){toast(L('loginFail')+': '+friendlyErr(err.code),'error');btn.textContent=lang==='bn'?'লগ ইন করুন':'Login';btn.disabled=false;}});
+}
+window.showLogin=showLogin;
+function showReg(){
+  const c=document.getElementById('auth-view');
+  c.innerHTML=`<div class="auth-view"><div class="auth-h">${lang==='bn'?'অ্যাকাউন্ট তৈরি করুন':'Create Account'}</div><div class="auth-sub">${lang==='bn'?'আপনার ডিজিটাল জীবন সুরক্ষিত করুন':'Secure your digital life'}</div>
+  <form id="rf" autocomplete="off">
+    <div class="frow"><div class="fgrp"><input type="text" id="rn" placeholder=" " required><label>${lang==='bn'?'আপনার নাম':'Your Name'}</label></div><div class="fgrp"><input type="text" id="rph" placeholder=" " required><label>${lang==='bn'?'মোবাইল নম্বর':'Phone'}</label></div></div>
+    <div class="fgrp"><input type="email" id="rem" placeholder=" " required><label>${lang==='bn'?'ইমেইল ঠিকানা':'Email Address'}</label></div>
+    <div class="fgrp"><input type="password" id="rp" placeholder=" " required minlength="6"><label>${lang==='bn'?'মাস্টার পাসওয়ার্ড':'Master Password'}</label><button type="button" class="eye" onclick="eyeToggle('rp',this)"><i class="fas fa-eye"></i></button></div>
+    <div class="str-bar" id="rsb"><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div><div class="str-seg"></div></div>
+    <div class="str-lbl" id="rsl"></div>
+    <button type="submit" class="btn-auth" style="margin-top:.6rem;">${lang==='bn'?'অ্যাকাউন্ট তৈরি করুন':'Create Account'}</button>
+  </form>
+  <div class="auth-sw">${lang==='bn'?'অ্যাকাউন্ট আছে?':'Have account?'} <span onclick="showLogin()">${lang==='bn'?'লগ ইন করুন':'Login'}</span></div></div>`;
+  document.getElementById('rp').addEventListener('input',e=>updStr(e.target.value,'rsb','rsl'));
+  document.getElementById('rf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('button[type=submit]');btn.textContent=lang==='bn'?'তৈরি হচ্ছে...':'Creating...';btn.disabled=true;const name=document.getElementById('rn').value.trim(),phone=document.getElementById('rph').value.trim(),email=document.getElementById('rem').value.trim(),pass=document.getElementById('rp').value;const bad=['tempmail.com','throwaway.com','mailinator.com','yopmail.com','guerrillamail.com'];if(bad.includes(email.split('@')[1])){toast(lang==='bn'?'টেম্পোরারি ইমেইল অনুমোদিত নয়।':'Temp email not allowed.','error');btn.textContent=lang==='bn'?'অ্যাকাউন্ট তৈরি করুন':'Create Account';btn.disabled=false;return;}try{const uc=await createUserWithEmailAndPassword(auth,email,pass);await setDoc(doc(db,'users',uc.user.uid),{profile:{name,email,phone:fmtPhone(phone),image:'',address:'',dob:''},vault:{facebook:[],google:[],instagram:[],others:[],notes:[]},settings:{theme:'neon',lang:'bn',appLockEnabled:false,appLockPinHash:'',autoLogout:0}});toast(lang==='bn'?'রেজিস্ট্রেশন সফল! স্বাগতম।':'Registration successful!','success');}catch(err){toast(L('registerFail')+': '+friendlyErr(err.code),'error');btn.textContent=lang==='bn'?'অ্যাকাউন্ট তৈরি করুন':'Create Account';btn.disabled=false;}});
+}
+window.showReg=showReg;
+function showForgot(){
+  const c=document.getElementById('auth-view');
+  c.innerHTML=`<div class="auth-view"><div class="auth-h">${lang==='bn'?'পাসওয়ার্ড রিসেট':'Reset Password'}</div><div class="auth-sub">${lang==='bn'?'ইমেইলে রিসেট লিংক পাঠানো হবে':'Reset link will be sent to your email'}</div>
+  <form id="rsf"><div class="fgrp"><input type="email" id="rse" placeholder=" " required><label>${lang==='bn'?'আপনার ইমেইল':'Your Email'}</label></div><button type="submit" class="btn-auth">${lang==='bn'?'রিসেট লিংক পাঠান':'Send Reset Link'}</button></form>
+  <div class="auth-sw"><span onclick="showLogin()">${lang==='bn'?'← লগইনে ফিরুন':'← Back to Login'}</span></div></div>`;
+  document.getElementById('rsf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('button[type=submit]');btn.textContent=lang==='bn'?'পাঠানো হচ্ছে...':'Sending...';btn.disabled=true;try{await sendPasswordResetEmail(auth,document.getElementById('rse').value.trim());toast(L('resetSent'),'success');showLogin();}catch(err){toast(friendlyErr(err.code),'error');btn.textContent=lang==='bn'?'রিসেট লিংক পাঠান':'Send Reset Link';btn.disabled=false;}});
+}
+
+// ── LOGOUT ──
+window.doLogout=async function(){showConfirm(L('logout'),lang==='bn'?'লগ আউট করতে নিশ্চিত?':'Confirm logout?',async()=>signOut(auth));};
+
+// ── DELETE ACCOUNT ──
+window.delAccFlow=async function(){if(!CU)return;const pass=prompt(lang==='bn'?'আপনার মাস্টার পাসওয়ার্ড দিন:':'Enter your master password:');if(!pass)return;try{const cred=EmailAuthProvider.credential(CU.email,pass);await reauthenticateWithCredential(CU,cred);showConfirm(lang==='bn'?'অ্যাকাউন্ট ডিলিট করুন':'Delete Account',lang==='bn'?'এই কাজ অপরিবর্তনীয়! সব ডাটা মুছে যাবে।':'This is irreversible! All data will be deleted.',async()=>{try{await deleteDoc(doc(db,'users',CU.uid));await deleteUser(CU);toast(lang==='bn'?'অ্যাকাউন্ট ডিলিট হয়েছে।':'Account deleted.','info');}catch(err){toast(err.message,'error');}});}catch(err){toast(friendlyErr(err.code),'error');}};
+
+// ── MODAL ──
+function showConfirm(title,msg,onConfirm,danger=false){const ov=document.createElement('div');ov.className='modal-ov';ov.innerHTML=`<div class="modal-box"><div class="modal-title">${title}</div><div class="modal-msg">${msg}</div><div class="modal-btns"><button class="modal-btn modal-cancel">${L('cancel')}</button><button class="modal-btn ${danger?'modal-danger':'modal-confirm'}">${L('confirm')}</button></div></div>`;document.body.appendChild(ov);ov.querySelector('.modal-cancel').onclick=()=>ov.remove();ov.querySelector(danger?'.modal-danger':'.modal-confirm').onclick=async()=>{ov.remove();await onConfirm();};}
+window.showConfirm=showConfirm;
+
+// ── PDF ──
+async function sharePdf(entry,cat){const{jsPDF}=window.jspdf;const doc=new jsPDF();let y=15;doc.setFontSize(18);doc.setFont('helvetica','bold');doc.text('MyVault — Entry Details',105,y,{align:'center'});y+=12;doc.setFontSize(11);doc.setFont('helvetica','normal');const km={firstName:'First Name',lastName:'Last Name',emailOrPhone:'Email/Phone',password:'Password',accountLink:'Link',websiteName:'Website',username:'Username'};for(const k in entry){if(['id','isFavorite','_c','addedDate'].includes(k)||!entry[k])continue;if(y>275){doc.addPage();y=15;}doc.text(`${km[k]||k}: ${entry[k]}`,14,y);y+=8;}doc.save(`${entry.websiteName||entry.firstName||cat}-details.pdf`);toast(lang==='bn'?'PDF তৈরি হয়েছে!':'PDF created!','success');}
+
+window.exportAllPdf=async function(){const{jsPDF}=window.jspdf;const doc=new jsPDF();let y=15;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('MyVault - Full Export',105,y,{align:'center'});y+=12;for(const cat in VD){if((VD[cat]||[]).length===0)continue;if(y>265){doc.addPage();y=15;}doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(cat.toUpperCase(),14,y);y+=9;VD[cat].forEach(e=>{if(y>265){doc.addPage();y=15;}doc.setFont('helvetica','normal');doc.setFontSize(10);const t=e.websiteName||e.firstName||e.title||'Entry';doc.text(`> ${t}`,18,y);y+=6;for(const k in e){if(['id','isFavorite','tags','addedDate','expiryDate'].includes(k)||!e[k])continue;if(y>278){doc.addPage();y=15;}doc.text(`   ${k}: ${e[k]}`,22,y);y+=5;}y+=4;});}doc.save('myvault-export.pdf');toast(lang==='bn'?'সমস্ত ডাটা সহ PDF তৈরি হয়েছে!':'Full PDF exported!','success');};
+
+// ── JSON EXPORT/IMPORT ──
+window.exportJSON=function(){const d=JSON.stringify({profile:UP,vault:VD,exportedAt:new Date().toISOString()},null,2);const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(d);a.download='myvault-backup.json';a.click();toast(lang==='bn'?'JSON ব্যাকআপ তৈরি হয়েছে!':'JSON backup created!','success');};
+window.importJSON=function(){};
+document.getElementById('json-input').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async ev=>{try{const d=JSON.parse(ev.target.result);if(d.vault){VD=Object.assign({facebook:[],google:[],instagram:[],others:[],notes:[]},d.vault);if(d.profile)UP=Object.assign(UP,d.profile);await saveData();toast(L('importSuccess'),'success');renderPage(curPage);}else toast(lang==='bn'?'অবৈধ ফাইল':'Invalid file','error');}catch{toast(lang==='bn'?'ফাইল পড়তে সমস্যা হয়েছে':'Failed to read file','error');}};r.readAsText(f);e.target.value='';});
+
+// ── UTILS ──
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+window.esc=esc;
+
+// ── INIT ──
+applyLang();
+// Show update popup after loading — respects 6-hour cooldown
+setTimeout(()=>{
+  if(shouldShowUpdatePopup()){showScreen('sc-update');applyLang();}
+  else{afterUpdate();}
+},2400);
+</script>
+</body>
+</html>
